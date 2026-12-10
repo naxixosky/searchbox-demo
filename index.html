@@ -1017,7 +1017,7 @@ const AIRPORTS = [
 ];
 const AP = Object.fromEntries(AIRPORTS.map(a => [a[0], { code: a[0], city: a[1], name: a[2], country: a[3] }]));
 const POPULAR = ['SCL', 'LIM', 'EZE', 'PMC', 'PUQ', 'ANF', 'FLN']; // más buscados (datos de ejemplo)
-// Alcance del demo (feedback PO 2026-12-09): se ocultan, no se borran, para poder volver a activarlos
+// Alcance del demo: se ocultan, no se borran, para poder volver a activarlos
 const SHOW_RECENT = false;   // Búsquedas recientes: fuera del demo para no distraer
 const SHOW_POINTS = false;   // Cotizar con puntos: fuera hasta que exista el pago con puntos
 const SHOW_CAL_ROUTE = false; // Ruta origen › destino en el calendario: fuera (ya está en la caja)
@@ -1146,7 +1146,7 @@ function buildAirport(p, sh, which, done) {
       list = AIRPORTS.map(a => AP[a[0]]).filter(a => a.code !== other && norm(`${a.city} ${a.name} ${a.code} ${a.country}`).includes(q));
       h.textContent = list.length ? 'Resultados' : '';
     } else {
-      // Sin texto: lista completa por relevancia (feedback PO 2026-12-09) → más buscados desde el origen · mercado local · internacional por país
+      // Sin texto: lista completa por relevancia → más buscados desde el origen · mercado local · internacional por país
       h.textContent = '';
       const top = POPULAR.filter(c => c !== other).slice(0, 5);
       const rest = AIRPORTS.map(a => AP[a[0]]).filter(a => a.code !== other && !top.includes(a.code));
