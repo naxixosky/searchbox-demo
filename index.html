@@ -652,6 +652,10 @@ button, input { font-family: inherit; }
 
 /* Chips (Lyra chips 30927:86708, variante White) */
 .chips { display: flex; flex-wrap: wrap; gap: var(--spacing-S); }
+/* Paquetes de viaje: crédito del aliado, como en desktop («powered by despegar»; el logo de Despegar no está en el DS) */
+.pk-by { margin: calc(var(--spacing-XS) * -1) 0 0; justify-self: end; color: var(--color-gray-600); }
+.pk-by b { color: var(--color-text-primary); }
+.pk-pax .row { color: var(--color-text-primary); }
 .chip { height: 32px; padding: 0 var(--spacing-M); display: inline-flex; align-items: center; gap: var(--spacing-XS); border-radius: var(--radius-full); border: 1px solid var(--color-gray-300); background: var(--color-bg-surface); color: var(--color-text-primary); cursor: pointer; }
 .chip:hover { border-color: var(--color-primary-500); }
 .chip .chip-t { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* códigos largos (ej. PAN CON CHICHARRÓN) */
@@ -736,7 +740,7 @@ button, input { font-family: inherit; }
 .month-h { display: flex; justify-content: space-between; align-items: baseline; padding-top: var(--spacing-S); }
 .wk, .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
 .wk { color: var(--color-gray-500); }
-.day { position: relative; aspect-ratio: 1; max-width: 100%; border: 1px solid transparent; border-radius: var(--radius-XS); background: var(--color-gray-100); color: var(--color-text-primary); cursor: pointer; font-size: 14px; font-variant-numeric: tabular-nums; }
+.day { position: relative; aspect-ratio: 1; max-width: 100%; border: 1px solid transparent; border-radius: var(--radius-XS); background: var(--color-gray-100); color: var(--color-text-primary); cursor: pointer; font-size: 14px; font-variant-numeric: tabular-nums; display: grid; place-items: center; padding: 0; text-align: center; } /* sin padding del navegador: número centrado en la celda */
 .day:hover:not(:disabled) { border-color: var(--color-primary-700); }
 .day.best { background: var(--color-secondary-50); color: var(--color-secondary-700); }
 .day.today { border-color: var(--color-primary-700); }
@@ -860,9 +864,9 @@ tr:last-child td, tr:last-child th { border-bottom: 0; }
 [hidden] { display: none !important; }
 .sheet.cal .sheet-h { padding-left: calc(var(--spacing-S) + 40px); }
 .sheet.cal .sheet-h h3 { text-align: center; }
-.cal-top { background: var(--color-gray-100); display: grid; gap: 0; padding: var(--spacing-S) 0; } /* = Figma calendar-header: gap 0, padding-top 8 */
+.cal-top { background: var(--color-gray-100); display: grid; gap: 0; padding-top: var(--spacing-S); } /* = Figma calendar-header: gap 0, padding-top 8 */
 /* Tabs (Lyra tabs ×2, medidas de Figma: alto 27, padding 4/16, activo bg/surface + shadow-02, texto Button) */
-.trip-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 0 var(--spacing-L); }
+.trip-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 0 var(--spacing-L) var(--spacing-S); } /* los 8 px de abajo van dentro del pliegue (overflow hidden): separan los tabs del calendario sin cortar la sombra del tab activo */
 .trip-tab { height: 27px; padding: var(--spacing-XS) var(--spacing-L); border: 0; border-radius: var(--radius-XS); background: none; cursor: pointer; color: var(--color-text-primary); }
 .trip-tab[aria-selected="true"] { background: var(--color-bg-surface); box-shadow: var(--shadow-02); color: var(--color-action-primary-bg); }
 /* Ruta: Lyra destination (flight=round trip, style=stretch-s, weight=light) */
@@ -891,8 +895,8 @@ tr:last-child td, tr:last-child th { border-bottom: 0; }
 .cal-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .2s ease; }
 .cal-fold > div { overflow: hidden; min-height: 0; display: grid; }
 .sheet.cal.folded .cal-fold { grid-template-rows: 0fr; }
-.sheet.cal .cal-top { transition: padding .2s ease; }
-.sheet.cal.folded .cal-top { padding: 0; }
+.sheet.cal .cal-top { transition: padding-top .2s ease; }
+.sheet.cal.folded .cal-top { padding-top: 0; }
 @media (prefers-reduced-motion: reduce) { .cal-fold, .sheet.cal .cal-top { transition: none; } } /* sin scroll horizontal con barras siempre visibles */
 .cf { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--spacing-M); }
 .cf-t { display: grid; }
@@ -1082,7 +1086,7 @@ function userLoged(u) {
 }
 const top = (p, headline) => `<div class="appbar"><span class="logo">${SKY_LOGO}</span><span class="appbar-a">${userLoged(p.user || 'guest')}<button type="button" class="ib" aria-label="Menú">${I.menu}</button></span></div>
   <div class="band"><div class="tabs" role="tablist" aria-label="Qué quieres buscar">${TABS.map((t, i) =>
-    `<button type="button" role="tab" class="tab text-Body600" aria-selected="${i === 0}" data-act="tab" data-tab="${t}">${t}</button>`).join('')}</div>
+    `<button type="button" role="tab" class="tab text-Body600" aria-selected="${t === (p.tab || 'Vuelos')}" data-act="tab" data-tab="${t}">${t}</button>`).join('')}</div>
     <h3 class="text-Headline600">${headline}</h3></div>`;
 function recentHTML(p) {
   if (!p.recent.length) return `<section class="recent"><p class="empty-recent text-Body500 muted">Tus búsquedas recientes aparecerán aquí.</p></section>${HOME_MORE}`;
@@ -1295,6 +1299,16 @@ function buildPax(p, sh, done, { back = null } = {}) { // back: volver al paso a
   paxView();
 }
 
+// Paquetes: los pasajeros no se eligen en SKY; se informa que se cambian en Despegar (igual que desktop)
+function buildPkPax(p, sh, done) {
+  sh.reset(); sh.setTitle('Pasajeros');
+  sh.body.innerHTML = `<div class="fld-input pk-pax" aria-readonly="true"><span class="fld-l text-Caption500">Pasajeros</span>
+    <span class="row">${I.user}<span class="text-Subtitle500">${paxTotal(p.s.pax)} pasajeros</span></span></div>
+    ${lalert({ msg: 'Podrás cambiar estos datos en el siguiente paso.' })}`;
+  sh.foot.innerHTML = '<button type="button" class="btn text-Subtitle700">Entendido</button>';
+  sh.foot.querySelector('.btn').onclick = done;
+}
+
 function buildPromo(p, sh, done) {
   sh.reset(); sh.setTitle('Código de descuento');
   const iid = `${p.id}-promo`;
@@ -1319,7 +1333,7 @@ const DOW = ['dom.', 'lun.', 'mar.', 'mié.', 'jue.', 'vie.', 'sáb.'];
 const fmtS = s => { const d = parse(s); return `${d.getDate()} ${MES[d.getMonth()]}.`; };
 const fmtL = s => { const d = parse(s); return `${DOW[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]}.`; };
 
-function buildCalApp(p, sh, done, { keepHeader = false } = {}) {
+function buildCalApp(p, sh, done, { keepHeader = false, rtOnly = false } = {}) { // rtOnly: paquetes (vuelta obligatoria = noches de hotel, sin tabs)
   sh.reset();
   sh.el.classList.add('cal');
   const s = p.s;
@@ -1347,8 +1361,8 @@ function buildCalApp(p, sh, done, { keepHeader = false } = {}) {
   // Bloque del pie: rótulo con día de la semana + fecha. Tocarlo elige qué fecha cambiar (reemplaza el selector Ida / Vuelta de arriba)
   const dow = d => DOW[parse(d).getDay()];
   const cfb = (which, lbl, v, on, x = '') => `<span class="cf-b${on ? ' on' : ''}"><button type="button" class="cf-s" data-seg="${which}" aria-pressed="${on}"${which === 'ow' ? ' disabled' : ''}
-      aria-label="${v ? `${lbl}: ${fmtL(v)}` : `Elegir fecha de ${lbl.toLowerCase()}${which === 'ret' ? ' (opcional)' : ''}`}"><span class="lbl text-Caption700">${lbl}</span>
-      <span class="text-Body500${v ? '' : ' muted'}">${v ? `${dow(v)} ${fmtS(v)}` : which === 'ret' ? 'Opcional' : 'Por elegir'}</span></button>${x}</span>`;
+      aria-label="${v ? `${lbl}: ${fmtL(v)}` : `Elegir fecha de ${lbl.toLowerCase()}${which === 'ret' && !rtOnly ? ' (opcional)' : ''}`}"><span class="lbl text-Caption700">${lbl}</span>
+      <span class="text-Body500${v ? '' : ' muted'}">${v ? `${dow(v)} ${fmtS(v)}` : which === 'ret' && !rtOnly ? 'Opcional' : 'Por elegir'}</span></button>${x}</span>`;
   sh.foot.addEventListener('click', e => {
     if (e.target.closest('[data-clear]')) { s.ret = null; seg = 'ret'; paint(); return; }
     const g = e.target.closest('[data-seg]');
@@ -1372,6 +1386,7 @@ function buildCalApp(p, sh, done, { keepHeader = false } = {}) {
         <button type="button" role="tab" class="trip-tab text-Body700" data-tt="rt" aria-selected="${rt}">Ida y vuelta</button>
         <button type="button" role="tab" class="trip-tab text-Body700" data-tt="ow" aria-selected="${!rt}">Solo ida</button></div>
       ${SHOW_CAL_ROUTE ? `<p class="route-h text-Subtitle500" aria-label="Ruta: ${from ? apLabel(s.from) : 'Origen'} a ${to ? apLabel(s.to) : 'Destino'}"><span class="rt" aria-hidden="true">${from ? apLabel(s.from) : 'Origen'}</span><span class="arr" aria-hidden="true"><svg width="11" height="16" viewBox="0 0 11 16" fill="currentColor"><path d="M4.97 0H0l6.02 7.99L0 16h4.97l6.02-8.01z"/></svg></span><span class="rt" aria-hidden="true">${to ? apLabel(s.to) : 'Destino'}</span></p>` : ''}</div></div>${segs}`;
+    topEl.style.display = rtOnly ? 'none' : ''; // paquetes: siempre ida y vuelta, sin tabs
     sh.body.querySelectorAll('.day').forEach(b => {
       const k = b.dataset.d;
       const sel = k === s.dep || (rt && k === s.ret);
@@ -1385,7 +1400,7 @@ function buildCalApp(p, sh, done, { keepHeader = false } = {}) {
     if (!rt) cfd.innerHTML = cfb('ow', 'Solo ida', s.dep, false);
     else cfd.innerHTML = cfb('dep', 'Ida', s.dep, seg === 'dep') + cfb('ret', 'Vuelta', s.ret, seg === 'ret',
       s.ret ? `<button type="button" class="cf-x" data-clear aria-label="Quitar vuelta del ${fmtL(s.ret)}">${I.close}</button>` : '');
-    ok.disabled = !s.dep;
+    ok.disabled = !s.dep || (rtOnly && !s.ret);
     tip.classList.toggle('in', !!both);
   };
   topEl.onclick = e => {
@@ -1404,7 +1419,7 @@ function buildCalApp(p, sh, done, { keepHeader = false } = {}) {
     else s.ret = k;
     delete s.err.dates; paint();
   });
-  ok.onclick = () => { if (s.trip === 'rt' && s.dep && !s.ret) s.trip = 'ow'; done(); };
+  ok.onclick = () => { if (!rtOnly && s.trip === 'rt' && s.dep && !s.ret) s.trip = 'ow'; done(); };
   sh.el.classList.remove('folded');
   sh.body.addEventListener('scroll', () => { // histéresis para que no parpadee
     const y = sh.body.scrollTop, f = sh.el.classList.contains('folded');
@@ -1423,6 +1438,9 @@ class ProtoD {
     this.phone = document.getElementById(id);
     this.screen = this.phone.querySelector('.screen');
     this.s = { trip: 'rt', from: 'SCL' /* ciudad más cercana (ejemplo); sin dato de ubicación quedaría vacío */, to: null, dep: null, ret: null, pax: { a: 1, n: 0, i: 0 }, promo: '', points: false, err: {} };
+    // Paquetes de viaje (vuelo + hotel, Despegar): estado propio, siempre ida y vuelta, 2 adultos por defecto como en desktop
+    this.tab = 'Vuelos';
+    this.st = { Vuelos: this.s, Paquetes: { trip: 'rt', from: 'SCL', to: null, dep: null, ret: null, pax: { a: 2, n: 0, i: 0 }, promo: '', points: false, err: {} } };
     this.recent = RECENT();
     this.wasOpen = false;
     this.phone.addEventListener('click', e => this.onClick(e));
@@ -1455,12 +1473,13 @@ class ProtoD {
       });
       pick(kind);
     } else if (kind === 'dates') this.calThenPax(sh, opts);
-    else if (kind === 'pax') buildPax(this, sh, close);
+    else if (kind === 'pax') this.isPk ? buildPkPax(this, sh, close) : buildPax(this, sh, close);
     else if (kind === 'promo') buildPromo(this, sh, close);
   }
   // Calendario → pasajeros en la misma hoja, sin cerrar el drawer (feedback 2026-12-09). La flecha vuelve al calendario.
   calThenPax(sh, opts = {}) {
-    const toCal = () => { sh.el.classList.add('full'); sh.backBtn.hidden = true; sh.onBack = null; buildCalApp(this, sh, toPax, opts); };
+    opts = { ...opts, rtOnly: this.isPk };
+    const toCal = () => { sh.el.classList.add('full'); sh.backBtn.hidden = true; sh.onBack = null; buildCalApp(this, sh, this.isPk ? () => sh.close() : toPax, opts); }; // paquetes: pasajeros se cambian en Despegar
     const toPax = () => {
       sh.el.classList.remove('cal', 'full', 'folded'); sh.el.querySelector('.cal-top')?.remove();
       buildPax(this, sh, () => sh.close(), { back: toCal });
@@ -1468,6 +1487,7 @@ class ProtoD {
     };
     toCal();
   }
+  get isPk() { return this.tab === 'Paquetes de viaje'; }
   search() {
     const s = this.s; s.err = {};
     if (!s.from) s.err.from = 'Elige desde dónde vuelas';
@@ -1475,6 +1495,7 @@ class ProtoD {
     if (!s.dep) s.err.dates = 'Elige tus fechas';
     else if (s.trip === 'rt' && !s.ret) s.err.dates = 'Falta la fecha de vuelta';
     if (Object.keys(s.err).length) { this.forceOpen = true; this.render(); return; }
+    if (this.isPk) return this.toDespegar();
     const r = document.createElement('section');
     r.className = 'results'; r.setAttribute('role', 'dialog'); r.setAttribute('aria-label', 'Buscando vuelos');
     r.innerHTML = `<div class="loader" aria-hidden="true"><i></i></div><h3 class="text-Title700">Buscando vuelos</h3>
@@ -1492,6 +1513,8 @@ class ProtoD {
     this.recent = this.recent.slice(0, 4);
     this.render();
   }
+  // Paquetes: el CTA es un enlace externo a Despegar (no hay búsqueda propia de SKY ni pantalla intermedia)
+  toDespegar() { this.toast('Abre el enlace de Despegar con la búsqueda (fuera de este prototipo)'); }
   onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b || !this.screen.contains(b)) return;
     const s = this.s, act = b.dataset.act;
@@ -1503,7 +1526,14 @@ class ProtoD {
       case 'user-retry': this.setUser('loading'); setTimeout(() => this.setUser('platino'), 1200); break;
       case 'search': this.search(); break;
       case 'groups': this.toast('Abre el formulario actual de cotización para grupos'); break;
-      case 'tab': if (b.dataset.tab !== 'Vuelos') this.toast(`${b.dataset.tab}: fuera del alcance de este prototipo`); break;
+      case 'tab': {
+        const t = b.dataset.tab;
+        if (t !== 'Vuelos' && t !== 'Paquetes de viaje') { this.toast(`${t}: fuera del alcance de este prototipo`); break; }
+        if (t === this.tab) break;
+        this.tab = t; this.s = this.st[t === 'Vuelos' ? 'Vuelos' : 'Paquetes']; this.forceOpen = false; this.wasOpen = false;
+        this.render(); this.screen.querySelector(`[data-tab="${t}"]`)?.focus({ preventScroll: true });
+        break;
+      }
       case 'clear-recent': this.recent = []; this.render(); this.toast('Búsquedas recientes eliminadas'); break;
       case 'recent': {
         const r = this.recent[Number(b.dataset.i)];
@@ -1530,19 +1560,21 @@ class ProtoD {
     const s = this.s, e = s.err;
     const open = !!s.to || !!this.forceOpen;
     const cb = `<label class="cb text-Body500" for="${this.id}-pts"><input type="checkbox" id="${this.id}-pts" data-points ${s.points ? 'checked' : ''}> Cotizar con puntos ${BRAND_PLUS}</label>`;
-    return `${top(this, '¿A dónde quieres volar?')}
-      <form class="card" aria-label="Buscar vuelos" onsubmit="return false">
+    const pk = this.isPk;
+    return `${top(this, pk ? 'Reserva tu vuelo + hotel' : '¿A dónde quieres volar?')}
+      <form class="card" aria-label="${pk ? 'Buscar paquetes de vuelo + hotel' : 'Buscar vuelos'}" onsubmit="return false">
+        ${pk ? '<p class="pk-by text-Caption500">powered by <b class="text-Caption700">Despegar</b></p>' : ''}
         <div class="route">${field(this, 'from', I.dep, 'Desde', apLabel(s.from), e.from)}${field(this, 'to', I.arr, 'Hacia', apLabel(s.to), e.to)}
           <button type="button" class="swap" data-act="swap" aria-label="Intercambiar origen y destino">${I.swap}</button></div>
         <div class="reveal${open && this.wasOpen ? ' open' : ''}" data-open="${open ? 1 : 0}"><div class="reveal-in">
           ${field(this, 'dates', I.cal, s.trip === 'rt' ? 'Fechas de ida y vuelta' : 'Fecha de ida', datesText(s), e.dates)}
           <div class="chips">
-            <button type="button" class="chip text-Body600" data-act="trip" aria-label="Tipo de viaje: ${s.trip === 'rt' ? 'Ida y vuelta' : 'Solo ida'}. Cambiar">${s.trip === 'rt' ? 'Ida y vuelta' : 'Solo ida'} <span class="chev">${I.chev}</span></button>
-            <button type="button" class="chip text-Body600" data-act="pax">${I.user} ${paxText(s.pax)} <span class="chev">${I.chev}</span></button>
-            <button type="button" class="chip text-Body600${s.promo ? ' on' : ''}" data-act="promo"${s.promo ? ` aria-label="Código ${esc(s.promo)}. Cambiar"` : ''}>${I.tag} <span class="chip-t">${s.promo ? esc(s.promo) : 'Código'}</span></button>
+            ${pk ? '' : `<button type="button" class="chip text-Body600" data-act="trip" aria-label="Tipo de viaje: ${s.trip === 'rt' ? 'Ida y vuelta' : 'Solo ida'}. Cambiar">${s.trip === 'rt' ? 'Ida y vuelta' : 'Solo ida'} <span class="chev">${I.chev}</span></button>`}
+            <button type="button" class="chip text-Body600" data-act="pax">${I.user} ${pk ? `${paxTotal(s.pax)} pasajeros` : paxText(s.pax)} <span class="chev">${I.chev}</span></button>
+            ${pk ? '' : `<button type="button" class="chip text-Body600${s.promo ? ' on' : ''}" data-act="promo"${s.promo ? ` aria-label="Código ${esc(s.promo)}. Cambiar"` : ''}>${I.tag} <span class="chip-t">${s.promo ? esc(s.promo) : 'Código'}</span></button>`}
           </div>
-          ${SHOW_POINTS ? cb : ''}
-          <button type="button" class="btn text-Subtitle700" data-act="search">Buscar vuelos</button>
+          ${SHOW_POINTS && !pk ? cb : ''}
+          <button type="button" class="btn text-Subtitle700" data-act="search">${pk ? 'Buscar vuelo + hotel' : 'Buscar vuelos'}</button>
         </div></div>
         ${open ? '' : `<p class="hint text-Caption500 muted">${I.info} Elige tu destino para ver fechas y pasajeros.</p>`}
       </form>${SHOW_RECENT ? recentHTML(this) : HOME_MORE}`;
