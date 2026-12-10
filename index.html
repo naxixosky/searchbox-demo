@@ -1574,7 +1574,7 @@ class ProtoD {
             ${pk ? '' : `<button type="button" class="chip text-Body600${s.promo ? ' on' : ''}" data-act="promo"${s.promo ? ` aria-label="Código ${esc(s.promo)}. Cambiar"` : ''}>${I.tag} <span class="chip-t">${s.promo ? esc(s.promo) : 'Código'}</span></button>`}
           </div>
           ${SHOW_POINTS && !pk ? cb : ''}
-          <button type="button" class="btn text-Subtitle700" data-act="search">${pk ? 'Buscar vuelo + hotel' : 'Buscar vuelos'}</button>
+          <button type="button" class="btn text-Subtitle700" data-act="search">${pk ? 'Buscar vuelo' : 'Buscar vuelos'}</button>
         </div></div>
         ${open ? '' : `<p class="hint text-Caption500 muted">${I.info} Elige tu destino para ver fechas y pasajeros.</p>`}
       </form>${SHOW_RECENT ? recentHTML(this) : HOME_MORE}`;
