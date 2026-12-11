@@ -653,6 +653,12 @@ button, input { font-family: inherit; }
 /* Chips (Lyra chips 30927:86708, variante White) */
 .chips { display: flex; flex-wrap: wrap; gap: var(--spacing-S); }
 /* Paquetes de viaje: crédito del aliado, como en desktop («powered by despegar»; el logo de Despegar no está en el DS) */
+/* Card de pestaña externa (Hoteles, Autos, Actividades): fuera del DS como patrón; usa card, button y tokens existentes */
+.card.ext h4, .card.ext p { margin: 0; }
+.card.ext { gap: var(--spacing-S); }
+.card.ext .btn { margin-top: var(--spacing-S); }
+.ext-note { display: flex; gap: var(--spacing-XS); align-items: center; color: var(--color-gray-600); }
+.ext-note svg { width: 16px; height: 16px; flex: none; }
 .pk-by { margin: calc(var(--spacing-XS) * -1) 0 0; justify-self: end; color: var(--color-gray-600); }
 .pk-by b { color: var(--color-text-primary); }
 .pk-pax .row { color: var(--color-text-primary); }
@@ -695,8 +701,8 @@ button, input { font-family: inherit; }
   background: var(--color-bg-surface); border-radius: var(--radius-L) var(--radius-L) 0 0;
   display: flex; flex-direction: column; transform: translateY(100%); transition: transform .28s cubic-bezier(.2,.8,.2,1);
 }
-.sheet.full { top: var(--spacing-XL); max-height: none; }
-.sheet.full.cal { top: 10%; } /* calendario: 90% del alto de pantalla, ≥10% libre arriba (en código: height: 90dvh) */
+.sheet.full { top: 0; max-height: none; border-radius: 0; } /* Destino y Calendario a pantalla completa (2026-12-11, referencia Avianca): más resultados visibles con el teclado abierto. En código: height: 100dvh. Pasajeros y Código siguen como hoja inferior */
+.sheet.full .sheet-h { padding-top: max(var(--spacing-L), env(safe-area-inset-top, 0px)); }
 .sheet.in { transform: none; }
 .sheet-h { display: flex; align-items: center; gap: var(--spacing-S); padding: var(--spacing-L) var(--spacing-S) var(--spacing-S) var(--spacing-L); }
 .sheet-h h3 { margin: 0; flex: 1; min-width: 0; color: var(--color-text-primary); }
@@ -782,7 +788,6 @@ button, input { font-family: inherit; }
 .lalert.help { background: var(--color-primary-50); color: var(--color-primary-700); }
 .lalert.error { background: var(--color-bg-negative-subtle); color: var(--color-text-primary); }
 .lalert.error .la-ic { color: var(--color-feedback-error); }
-.groups-hint { margin: 0; padding-top: var(--spacing-S); border-top: 1px solid var(--color-gray-200); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-XS) var(--spacing-M); color: var(--color-gray-600); }
 .groups-limit.pulse { animation: gl-pulse .5s ease-out; }
 @keyframes gl-pulse { 0% { box-shadow: 0 0 0 0 var(--color-primary-300); } 100% { box-shadow: 0 0 0 8px transparent; } }
 @media (prefers-reduced-motion: reduce) { .groups-limit.pulse { animation: none; } }
@@ -888,6 +893,9 @@ tr:last-child td, tr:last-child th { border-bottom: 0; }
 .cal-legend i { width: 14px; height: 14px; border-radius: var(--radius-XXS); background: var(--color-secondary-50); position: relative; }
 .cal-legend i::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 3px; height: 3px; margin-left: -1.5px; border-radius: var(--radius-full); background: var(--color-secondary-700); }
 .wk.full span:last-child { color: var(--color-primary-700); }
+.day, .cf-d, .fld[data-act="dates"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.day.holding, .cf-d.holding, .fld.holding { transform: scale(.94); transition: transform .5s ease; }
+@media (prefers-reduced-motion: reduce) { .day.holding, .cf-d.holding, .fld.holding { transform: none; } }
 .day.same { box-shadow: inset 0 0 0 2px var(--color-action-primary-bg), inset 0 0 0 4px var(--color-base-white); }
 .sheet.cal .sheet-f { position: relative; }
 .sheet.cal .sheet-b { overflow-x: hidden; scrollbar-width: thin; }
@@ -905,7 +913,7 @@ tr:last-child td, tr:last-child th { border-bottom: 0; }
 .cf-d { display: grid; justify-items: start; gap: var(--spacing-XXS); min-width: 0; margin-left: calc(var(--spacing-S) * -1); }
 .cf-b { display: flex; align-items: center; gap: var(--spacing-XS); min-width: 0; min-height: 28px; padding: var(--spacing-XXS) var(--spacing-S); border-radius: var(--radius-S); }
 .cf-b.on { background: var(--color-primary-50); } /* fecha que se está eligiendo (antes: lado activo del selector Ida / Vuelta) */
-.cf-s { display: flex; align-items: baseline; gap: var(--spacing-S); padding: 0; border: 0; background: none; text-align: left; color: var(--color-text-primary); cursor: pointer; white-space: nowrap; }
+.cf-s { display: flex; align-items: baseline; gap: var(--spacing-S); padding: 0; border: 0; background: none; text-align: left; color: var(--color-text-primary); white-space: nowrap; } /* resumen, no botón (2026-12-11) */
 .cf-s .lbl { min-width: 52px; letter-spacing: 1px; }
 .cf-s:disabled { cursor: default; }
 .cf-v { display: flex; align-items: center; gap: var(--spacing-XS); white-space: nowrap; }
@@ -915,8 +923,6 @@ tr:last-child td, tr:last-child th { border-bottom: 0; }
 .cf-x:hover { background: var(--color-primary-100); }
 .cf-x svg { width: 12px; height: 12px; }
 .cf .btn { width: auto; padding: 0 var(--spacing-L); }
-.tip { position: absolute; left: 50%; top: 0; transform: translate(-50%, calc(-100% - var(--spacing-XS))); margin: 0; white-space: nowrap; padding: var(--spacing-XXS) var(--spacing-M); border-radius: var(--radius-full); background: var(--color-bg-inverse); color: var(--color-base-white); text-transform: uppercase; letter-spacing: 1px; opacity: 0; transition: opacity .2s ease; pointer-events: none; }
-.tip.in { opacity: 1; }
 
 /* ── Sitio demo (build_demo_site.js) ── */
 .viewas-fab, .viewas-close { display: none; }
@@ -1001,6 +1007,7 @@ const I = {
   trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>',
   alertc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.2v.2"/></svg>',
   info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.2"/></svg>',
+  ext: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>', // fuera del DS: enlace externo (no está en icon-base)
   star: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>'
 };
 
@@ -1026,6 +1033,13 @@ const SHOW_RECENT = false;   // Búsquedas recientes: fuera del demo para no dis
 const SHOW_POINTS = false;   // Cotizar con puntos: fuera hasta que exista el pago con puntos
 const SHOW_CAL_ROUTE = false; // Ruta origen › destino en el calendario: fuera (ya está en la caja)
 const HOME_MARKET = 'Chile';
+// Pestañas que salen del sitio (2026-12-11): en vez de sacar sin aviso, la caja muestra una card que dice a dónde lleva.
+// Textos de ejemplo; el socio de cada una está por confirmar con Comercial (no se inventa la marca)
+const EXT_TABS = {
+  'Hoteles': { h: 'Encuentra dónde alojar', t: 'Reserva tu alojamiento', d: 'Hoteles y departamentos en tu destino, para sumarlos a tu viaje.', cta: 'Ir a Hoteles' },
+  'Autos': { h: 'Muévete a tu ritmo', t: 'Arrienda un auto', d: 'Compara opciones y arrienda un auto para recorrer tu destino.', cta: 'Ir a Autos' },
+  'Actividades': { h: 'Suma panoramas a tu viaje', t: 'Reserva actividades', d: 'Tours, entradas y experiencias en tu destino.', cta: 'Ver actividades' }
+};
 const TABS = ['Vuelos', 'Paquetes de viaje', 'Hoteles', 'Autos', 'Actividades'];
 const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const MESL = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -1102,6 +1116,46 @@ const tripRadios = (p, name) => `<div class="radios" role="radiogroup" aria-labe
   <label class="radio text-Body500"><input type="radio" id="${p.id}-${name}-rt" name="${p.id}-${name}" value="rt" data-trip ${p.s.trip === 'rt' ? 'checked' : ''}> Ida y vuelta</label>
   <label class="radio text-Body500"><input type="radio" id="${p.id}-${name}-ow" name="${p.id}-${name}" value="ow" data-trip ${p.s.trip === 'ow' ? 'checked' : ''}> Solo ida</label></div>`;
 
+/* ── Gesto / botón atrás del sistema (feedback 2026-12-11: Android) ──
+   Abrir una hoja o la pantalla de resultados agrega una entrada al historial. Atrás retrocede un paso dentro
+   de la hoja (pasajeros → calendario) o la cierra; nunca sale de la página. Cerrar con X, fondo o Esc consume esa entrada. */
+const nav = {
+  cur: null, skip: false,
+  open(onBack) {
+    if (!this.cur) { try { history.pushState({ sbx: 1 }, ''); } catch (e) {} }
+    this.cur = onBack;
+  },
+  done() {
+    if (!this.cur) return;
+    this.cur = null;
+    if (history.state && history.state.sbx) { this.skip = true; history.back(); }
+  }
+};
+addEventListener('popstate', () => {
+  if (nav.skip) { nav.skip = false; return; }
+  const h = nav.cur; if (!h) return;
+  nav.cur = null;
+  if (h()) nav.open(h); // la hoja sigue abierta (volvió un paso): se repone la entrada
+});
+
+/* ── Mantener presionado (long press) ──
+   Dispara fn tras HOLD_MS sin mover el dedo; anula el click que viene después. Vibración corta donde exista (Android). */
+const HOLD_MS = 550;
+function onHold(root, sel, fn) {
+  let t = null, x0 = 0, y0 = 0, fired = false;
+  const stop = () => { clearTimeout(t); t = null; root.querySelector('.holding')?.classList.remove('holding'); };
+  root.addEventListener('pointerdown', e => {
+    const el = e.target.closest(sel); if (!el || e.button > 0) return;
+    fired = false; x0 = e.clientX; y0 = e.clientY; el.classList.add('holding');
+    t = setTimeout(() => { stop(); fired = true; setTimeout(() => { fired = false; }, 600); navigator.vibrate?.(15); fn(el); }, HOLD_MS); // si fn re-renderiza, el click posterior puede no llegar: el bloqueo expira solo
+  });
+  root.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => root.addEventListener(ev, () => { if (t) stop(); }));
+  root.addEventListener('scroll', () => { if (t) stop(); }, { passive: true, capture: true });
+  root.addEventListener('click', e => { if (fired) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  root.addEventListener('contextmenu', e => { if (e.target.closest(sel)) e.preventDefault(); });
+}
+
 /* ── Hoja inferior ── */
 function makeSheet(p, { full = true } = {}) {
   if (p.sheet) p.sheet.destroy();
@@ -1120,7 +1174,8 @@ function makeSheet(p, { full = true } = {}) {
       sh.body.replaceWith(nb); sh.foot.replaceWith(nf); sh.body = nb; sh.foot = nf;
     },
     destroy() { scrim.remove(); el.remove(); },
-    close() {
+    close(fromBack = false) {
+      if (!fromBack) nav.done();
       scrim.classList.remove('in'); el.classList.remove('in');
       setTimeout(() => sh.destroy(), 280);
       p.sheet = null; p.render();
@@ -1128,6 +1183,10 @@ function makeSheet(p, { full = true } = {}) {
   };
   el.querySelector('.close').onclick = () => sh.close();
   scrim.onclick = () => sh.close();
+  nav.open(() => { // atrás: si la hoja tiene flecha visible, vuelve un paso; si no, se cierra
+    if (sh.onBack && !sh.backBtn.hidden) { sh.onBack(); return true; }
+    sh.close(true); return false;
+  });
   sh.backBtn.onclick = () => sh.onBack && sh.onBack();
   el.addEventListener('keydown', e => { if (e.key === 'Escape') sh.close(); });
   p.sheet = sh;
@@ -1237,8 +1296,8 @@ function buildPax(p, sh, done, { back = null } = {}) { // back: volver al paso a
         + (st.mna && !st.errs.length ? lalert({ title: 'Menor no acompañado', msg: 'Servicio con costo adicional para niños de 5 a 13 años que viajan solos.', link: '<button type="button" class="link text-Body600" data-cond="mna">Ver condiciones</button>' }) : '')
         + st.errs.map(([t, m]) => lalert({ type: 'error', title: t, msg: m, role: 'alert' })).join('')
         + (full
-          ? lalert({ cls: 'groups-limit', title: `Llegaste al máximo de ${MAX_PAX} pasajeros`, msg: 'Si viajan más personas, cotiza como grupo y te contactamos con una tarifa para todos.', link: '<button type="button" class="link text-Body600" data-act="groups">Cotizar para grupos</button>' })
-          : `<p class="groups-hint text-Caption500">¿Viajan más de ${MAX_PAX} personas? <button type="button" class="link text-Body600" data-act="groups">${I.users} Cotizar para grupos</button></p>`);
+          ? lalert({ cls: 'groups-limit', title: `¿Viajan más de ${MAX_PAX}? Viajen juntos como grupo`, msg: `Las reservas llegan hasta ${MAX_PAX} pasajeros. Cotiza como grupo y te enviamos una tarifa para todos.`, link: '<button type="button" class="link text-Body600" data-act="groups">Cotizar para grupos</button>' })
+          : ''); // grupos solo al llegar al máximo (reunión 2026-12-11): sin aviso fijo antes
       const ok = sh.foot.querySelector('.btn'); if (ok) ok.disabled = !st.ok;
     };
     sh.body.onclick = e => {
@@ -1353,21 +1412,21 @@ function buildCalApp(p, sh, done, { keepHeader = false, rtOnly = false } = {}) {
       <div class="grid">${cells}</div></div>`;
   };
   sh.body.innerHTML = `<p class="cal-legend text-Caption500"><i></i>Días con precio destacado</p>${months.map(monthHTML).join('')}`;
-  sh.foot.innerHTML = `<p class="tip text-Caption700" aria-hidden="true">Tip: toca otra fecha para cambiarla</p>
-    <div class="cf"><div class="cf-d" aria-live="polite"></div>
+  sh.foot.innerHTML = `<div class="cf"><div class="cf-d" aria-live="polite"></div>
     <button type="button" class="btn text-Subtitle700">Seleccionar</button></div>`;
-  const cfd = sh.foot.querySelector('.cf-d'), ok = sh.foot.querySelector('.btn'),
-        tip = sh.foot.querySelector('.tip');
+  const cfd = sh.foot.querySelector('.cf-d'), ok = sh.foot.querySelector('.btn'); // sin tip (feedback 2026-12-11: confundía)
   // Bloque del pie: rótulo con día de la semana + fecha. Tocarlo elige qué fecha cambiar (reemplaza el selector Ida / Vuelta de arriba)
   const dow = d => DOW[parse(d).getDay()];
-  const cfb = (which, lbl, v, on, x = '') => `<span class="cf-b${on ? ' on' : ''}"><button type="button" class="cf-s" data-seg="${which}" aria-pressed="${on}"${which === 'ow' ? ' disabled' : ''}
-      aria-label="${v ? `${lbl}: ${fmtL(v)}` : `Elegir fecha de ${lbl.toLowerCase()}${which === 'ret' && !rtOnly ? ' (opcional)' : ''}`}"><span class="lbl text-Caption700">${lbl}</span>
-      <span class="text-Body500${v ? '' : ' muted'}">${v ? `${dow(v)} ${fmtS(v)}` : which === 'ret' && !rtOnly ? 'Opcional' : 'Por elegir'}</span></button>${x}</span>`;
+  // Los bloques son resumen: se elige tocando días (2026-12-11). El resaltado marca la fecha que toca elegir; la X quita la vuelta
+  const cfb = (which, lbl, v, on, x = '') => `<span class="cf-b${on ? ' on' : ''}"><span class="cf-s"><span class="lbl text-Caption700">${lbl}</span>
+      <span class="text-Body500${v ? '' : ' muted'}">${v ? `${dow(v)} ${fmtS(v)}` : which === 'ret' && !rtOnly ? 'Opcional' : 'Por elegir'}</span></span>${x}</span>`;
   sh.foot.addEventListener('click', e => {
-    if (e.target.closest('[data-clear]')) { s.ret = null; seg = 'ret'; paint(); return; }
-    const g = e.target.closest('[data-seg]');
-    if (g && g.dataset.seg !== 'ow') { seg = g.dataset.seg === 'ret' && !s.dep ? 'dep' : g.dataset.seg; paint(); }
+    if (e.target.closest('[data-clear]')) { s.ret = null; seg = 'ret'; paint(); }
   });
+  // 22 · Mantener presionado un día o el pie borra las dos fechas (prueba de gesto nativo, 2026-12-11)
+  const clearDates = () => { s.dep = null; s.ret = null; seg = 'dep'; paint(); p.toast('Fechas borradas'); };
+  onHold(sh.body, '.day:not(:disabled)', clearDates);
+  onHold(sh.foot, '.cf-d', clearDates);
 
   const pill = (which, on, value) => {
     const name = which === 'dep' ? 'Ida' : 'Vuelta';
@@ -1401,7 +1460,6 @@ function buildCalApp(p, sh, done, { keepHeader = false, rtOnly = false } = {}) {
     else cfd.innerHTML = cfb('dep', 'Ida', s.dep, seg === 'dep') + cfb('ret', 'Vuelta', s.ret, seg === 'ret',
       s.ret ? `<button type="button" class="cf-x" data-clear aria-label="Quitar vuelta del ${fmtL(s.ret)}">${I.close}</button>` : '');
     ok.disabled = !s.dep || (rtOnly && !s.ret);
-    tip.classList.toggle('in', !!both);
   };
   topEl.onclick = e => {
     const t = e.target.closest('[data-tt]');
@@ -1413,10 +1471,12 @@ function buildCalApp(p, sh, done, { keepHeader = false, rtOnly = false } = {}) {
   sh.body.addEventListener('click', e => {
     const b = e.target.closest('.day'); if (!b || b.disabled) return;
     const k = b.dataset.d;
+    // Toque continuo como en la app (2026-12-11): sin ida → ida · ida sin vuelta: antes = nueva ida, después = vuelta · con las dos: reinicia
     if (s.trip === 'ow') s.dep = k;
-    else if (seg === 'dep') { s.dep = k; if (s.ret && s.ret < k) s.ret = null; seg = 'ret'; }
-    else if (!s.dep || k < s.dep) s.dep = k;
+    else if (!s.dep || s.ret) { s.dep = k; s.ret = null; }
+    else if (k < s.dep) s.dep = k;
     else s.ret = k;
+    seg = s.dep ? 'ret' : 'dep';
     delete s.err.dates; paint();
   });
   ok.onclick = () => { if (!rtOnly && s.trip === 'rt' && s.dep && !s.ret) s.trip = 'ow'; done(); };
@@ -1447,6 +1507,8 @@ class ProtoD {
     this.phone.addEventListener('change', e => {
       if (e.target.matches('[data-points]')) { this.s.points = e.target.checked; }
     });
+    // 22 · Mantener presionado el campo de fechas de la caja las borra (prueba de gesto nativo)
+    onHold(this.screen, '.fld[data-act="dates"]', () => { this.s.dep = null; this.s.ret = null; this.render(); this.toast('Fechas borradas'); });
     this.render();
   }
   setUser(u) {
@@ -1507,7 +1569,8 @@ class ProtoD {
       <p class="text-Caption500 muted" style="margin:0">Aquí seguiría el listado de vuelos (fuera de este prototipo).</p>
       <button type="button" class="btn secondary text-Subtitle700">Volver a la búsqueda</button>`;
     this.phone.append(r);
-    const back = r.querySelector('.btn'); back.onclick = () => r.remove(); back.focus({ preventScroll: true });
+    const back = r.querySelector('.btn'); back.onclick = () => { nav.done(); r.remove(); }; back.focus({ preventScroll: true });
+    nav.open(() => { r.remove(); return false; });
     const k = `${s.from}${s.to}${s.dep}`;
     if (!this.recent.some(x => `${x.from}${x.to}${x.dep}` === k)) this.recent.unshift({ from: s.from, to: s.to, trip: s.trip, dep: s.dep, ret: s.ret, pax: { ...s.pax } });
     this.recent = this.recent.slice(0, 4);
@@ -1525,12 +1588,12 @@ class ProtoD {
       case 'user': this.toast(this.user && this.user !== 'guest' ? 'Abre el menú de cuenta (Mi Sitio, puntos, cerrar sesión)' : 'Abre Iniciar sesión / Registrarme'); break;
       case 'user-retry': this.setUser('loading'); setTimeout(() => this.setUser('platino'), 1200); break;
       case 'search': this.search(); break;
+      case 'ext': this.toast(`Abre el sitio del socio de ${this.tab} en otra pestaña (fuera de este prototipo)`); break;
       case 'groups': this.toast('Abre el formulario actual de cotización para grupos'); break;
       case 'tab': {
         const t = b.dataset.tab;
-        if (t !== 'Vuelos' && t !== 'Paquetes de viaje') { this.toast(`${t}: fuera del alcance de este prototipo`); break; }
         if (t === this.tab) break;
-        this.tab = t; this.s = this.st[t === 'Vuelos' ? 'Vuelos' : 'Paquetes']; this.forceOpen = false; this.wasOpen = false;
+        this.tab = t; if (!EXT_TABS[t]) this.s = this.st[t === 'Vuelos' ? 'Vuelos' : 'Paquetes']; this.forceOpen = false; this.wasOpen = false;
         this.render(); this.screen.querySelector(`[data-tab="${t}"]`)?.focus({ preventScroll: true });
         break;
       }
@@ -1557,6 +1620,14 @@ class ProtoD {
     }
   }
   renderD() {
+    const x = EXT_TABS[this.tab];
+    if (x) return `${top(this, x.h)}
+      <section class="card ext" aria-label="${x.t}">
+        <h4 class="text-Title700">${x.t}</h4>
+        <p class="text-Body500">${x.d}</p>
+        <p class="ext-note text-Caption500">${I.info} Te llevaremos al sitio de nuestro socio, fuera de skyairline.com.</p>
+        <button type="button" class="btn text-Subtitle700" data-act="ext" aria-label="${x.cta} (abre otro sitio)">${x.cta} ${I.ext}</button>
+      </section>${HOME_MORE}`;
     const s = this.s, e = s.err;
     const open = !!s.to || !!this.forceOpen;
     const cb = `<label class="cb text-Body500" for="${this.id}-pts"><input type="checkbox" id="${this.id}-pts" data-points ${s.points ? 'checked' : ''}> Cotizar con puntos ${BRAND_PLUS}</label>`;
