@@ -653,6 +653,15 @@ button, input { font-family: inherit; }
 /* Chips (Lyra chips 30927:86708, variante White) */
 .chips { display: flex; flex-wrap: wrap; gap: var(--spacing-S); }
 /* Paquetes de viaje: crédito del aliado, como en desktop («powered by despegar»; el logo de Despegar no está en el DS) */
+/* Revisa tu búsqueda: la caja completa en pantalla propia (debajo de las hojas, encima del home) */
+.confirm { position: absolute; inset: 0; z-index: 19; background: var(--color-bg-surface); display: flex; flex-direction: column; transform: translateY(24px); opacity: 0; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s ease; }
+.confirm.in { transform: none; opacity: 1; }
+.confirm .sheet-h { padding-top: max(var(--spacing-L), env(safe-area-inset-top, 0px)); padding-left: calc(var(--spacing-S) + 40px); }
+.confirm .sheet-h h3 { text-align: center; outline: none; }
+.confirm-b { flex: 1; overflow-y: auto; padding-top: var(--spacing-S); }
+.confirm .card { margin: 0; box-shadow: none; padding: var(--spacing-S) var(--spacing-L) var(--spacing-L); }
+.confirm-f { padding: var(--spacing-M) var(--spacing-L) max(var(--spacing-L), env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--color-gray-200); } /* zona del pulgar (2026-12-11): solo el CTA abajo; campos y controles arriba */
+@media (prefers-reduced-motion: reduce) { .confirm { transition: none; } }
 /* Card de pestaña externa (Hoteles, Autos, Actividades): fuera del DS como patrón; usa card, button y tokens existentes */
 .card.ext h4, .card.ext p { margin: 0; }
 .card.ext { gap: var(--spacing-S); }
@@ -701,7 +710,7 @@ button, input { font-family: inherit; }
   background: var(--color-bg-surface); border-radius: var(--radius-L) var(--radius-L) 0 0;
   display: flex; flex-direction: column; transform: translateY(100%); transition: transform .28s cubic-bezier(.2,.8,.2,1);
 }
-.sheet.full { top: 0; max-height: none; border-radius: 0; } /* Destino y Calendario a pantalla completa (2026-12-11, referencia Avianca): más resultados visibles con el teclado abierto. En código: height: 100dvh. Pasajeros y Código siguen como hoja inferior */
+.sheet.full { top: 0; max-height: none; border-radius: 0; } /* Destino, Calendario y Pasajeros a pantalla completa (2026-12-11, referencia Avianca): más resultados visibles con el teclado abierto; controles arriba y CTA abajo. En código: height: 100dvh. Código sigue como hoja inferior */
 .sheet.full .sheet-h { padding-top: max(var(--spacing-L), env(safe-area-inset-top, 0px)); }
 .sheet.in { transform: none; }
 .sheet-h { display: flex; align-items: center; gap: var(--spacing-S); padding: var(--spacing-L) var(--spacing-S) var(--spacing-S) var(--spacing-L); }
@@ -809,6 +818,10 @@ button, input { font-family: inherit; }
 @keyframes load { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 .toast { position: absolute; left: var(--spacing-L); right: var(--spacing-L); bottom: var(--spacing-L); z-index: 40; padding: var(--spacing-M) var(--spacing-L); border-radius: var(--radius-S); background: var(--color-bg-inverse); color: var(--color-base-white); transform: translateY(16px); opacity: 0; transition: .2s ease; pointer-events: none; }
 .toast.in { transform: none; opacity: 1; }
+.toast.act { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-M); }
+.toast.act.in { pointer-events: auto; }
+.toast-a { flex: none; min-height: 44px; padding: 0 var(--spacing-S); margin: calc(var(--spacing-S) * -1) calc(var(--spacing-S) * -1) calc(var(--spacing-S) * -1) 0; border: 0; background: none; color: var(--color-base-white); text-decoration: underline; cursor: pointer; }
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; } /* solo para lectores de pantalla */
 
 /* ── Tabla de paridad ── */
 .parity { display: grid; gap: var(--spacing-M); }
@@ -944,7 +957,7 @@ tr:last-child td, tr:last-child th { border-bottom: 0; }
     height: 40px; padding: 0 var(--spacing-L) 0 var(--spacing-M); border: 0; border-radius: var(--radius-full);
     background: var(--color-bg-surface); color: var(--color-primary-700); box-shadow: var(--shadow-03); cursor: pointer;
   }
-  body:has(.scrim.in) .viewas-fab, body.viewas-open .viewas-fab { display: none; }
+  body:has(.scrim.in) .viewas-fab, body:has(.confirm) .viewas-fab, body.viewas-open .viewas-fab { display: none; }
   .viewas {
     display: none; position: fixed; left: var(--spacing-S); right: var(--spacing-S); bottom: calc(var(--spacing-S) + env(safe-area-inset-bottom, 0px)); z-index: 51;
     padding: var(--spacing-L); border-radius: var(--radius-M); background: var(--color-bg-surface); box-shadow: var(--shadow-03);
@@ -1043,6 +1056,9 @@ const EXT_TABS = {
 const TABS = ['Vuelos', 'Paquetes de viaje', 'Hoteles', 'Autos', 'Actividades'];
 const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const MESL = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DOWL = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+// Fecha larga para lectores de pantalla (revisión de textos 2026-12-17): «lunes 14 de diciembre», sin abreviaturas
+const fmtA = s => { const d = parse(s); return `${DOWL[d.getDay()]} ${d.getDate()} de ${MESL[d.getMonth()].toLowerCase()}`; };
 
 const TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1064,10 +1080,11 @@ function paxText(p) {
 }
 const paxTotal = p => p.a + p.n + p.i;
 const MAX_PAX = 9; // regla vigente: máximo 9 pasajeros por reserva (adultos + niños + infantes — validar con Comercial si infantes cuentan)
-function datesText(s) {
+function datesText(s, pk = false) { // pk: paquetes, la vuelta es obligatoria
   if (!s.dep) return '';
-  if (s.trip === 'ow') return `${fmt(s.dep)} · Solo ida`;
-  return s.ret ? `${fmt(s.dep)} – ${fmt(s.ret)}` : `${fmt(s.dep)} – elige vuelta`;
+  const v = d => `${DOW[parse(d).getDay()]} ${fmtS(d)}`; // mismo formato que el pie del calendario: «lun. 14 dic.»
+  if (s.trip === 'ow') return `${v(s.dep)} · Solo ida`;
+  return s.ret ? `${v(s.dep)} – ${v(s.ret)}` : `${v(s.dep)} · ${pk ? 'Falta la vuelta' : 'Sin vuelta'}`; // la vuelta es opcional (igual que en el calendario)
 }
 const complete = s => !!(s.from && s.to && s.dep && (s.trip === 'ow' || s.ret));
 const RECENT = () => [
@@ -1119,23 +1136,20 @@ const tripRadios = (p, name) => `<div class="radios" role="radiogroup" aria-labe
 /* ── Gesto / botón atrás del sistema (feedback 2026-12-11: Android) ──
    Abrir una hoja o la pantalla de resultados agrega una entrada al historial. Atrás retrocede un paso dentro
    de la hoja (pasajeros → calendario) o la cierra; nunca sale de la página. Cerrar con X, fondo o Esc consume esa entrada. */
-const nav = {
-  cur: null, skip: false,
-  open(onBack) {
-    if (!this.cur) { try { history.pushState({ sbx: 1 }, ''); } catch (e) {} }
-    this.cur = onBack;
-  },
+const nav = { // pila: una entrada por capa abierta (confirmación › hoja)
+  st: [], skip: 0,
+  open(onBack) { this.st.push(onBack); try { history.pushState({ sbx: this.st.length }, ''); } catch (e) {} },
+  replace(onBack) { if (this.st.length) this.st[this.st.length - 1] = onBack; else this.open(onBack); },
   done() {
-    if (!this.cur) return;
-    this.cur = null;
-    if (history.state && history.state.sbx) { this.skip = true; history.back(); }
+    if (!this.st.length) return;
+    this.st.pop();
+    if (history.state && history.state.sbx) { this.skip++; history.back(); }
   }
 };
 addEventListener('popstate', () => {
-  if (nav.skip) { nav.skip = false; return; }
-  const h = nav.cur; if (!h) return;
-  nav.cur = null;
-  if (h()) nav.open(h); // la hoja sigue abierta (volvió un paso): se repone la entrada
+  if (nav.skip) { nav.skip--; return; }
+  const h = nav.st.pop(); if (!h) return;
+  if (h()) nav.open(h); // la capa sigue abierta (volvió un paso): se repone la entrada
 });
 
 /* ── Mantener presionado (long press) ──
@@ -1158,6 +1172,7 @@ function onHold(root, sel, fn) {
 
 /* ── Hoja inferior ── */
 function makeSheet(p, { full = true } = {}) {
+  const reuse = !!p.sheet; // reemplaza una hoja abierta: misma entrada del historial
   if (p.sheet) p.sheet.destroy();
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   const el = document.createElement('section');
@@ -1183,7 +1198,7 @@ function makeSheet(p, { full = true } = {}) {
   };
   el.querySelector('.close').onclick = () => sh.close();
   scrim.onclick = () => sh.close();
-  nav.open(() => { // atrás: si la hoja tiene flecha visible, vuelve un paso; si no, se cierra
+  nav[reuse ? 'replace' : 'open'](() => { // atrás: si la hoja tiene flecha visible, vuelve un paso; si no, se cierra
     if (sh.onBack && !sh.backBtn.hidden) { sh.onBack(); return true; }
     sh.close(true); return false;
   });
@@ -1238,7 +1253,7 @@ const CONDS = {
   mna: {
     title: 'Menor no acompañado',
     lead: 'Si tu hijo o hija viaja solo, lo acompañamos en todo el proceso. Es un servicio con costo adicional.',
-    facts: [['5 a 13 años', 'De 5 a 14 años menos un día'], ['Solo vuelos nacionales', 'Directos, sin conexiones'], ['Máx. 2 por vuelo', 'Cupos limitados'], ['Costo adicional', 'Se suma al pasaje']],
+    facts: [['5 a 13 años', 'Hasta el día antes de cumplir 14'], ['Solo vuelos nacionales', 'Directos, sin conexiones'], ['Hasta 2 por vuelo', 'Cupos limitados'], ['Costo adicional', 'Se suma al pasaje']],
     secs: [
       ['Documentos', ['Certificado de nacimiento o pasaporte vigente.', 'Formulario de Menor no acompañado completo. <button type="button" class="link text-Body600" data-act="form">Descargar formulario</button>']],
       ['En el aeropuerto', ['El asiento se asigna directamente en el aeropuerto.']],
@@ -1296,7 +1311,7 @@ function buildPax(p, sh, done, { back = null } = {}) { // back: volver al paso a
         + (st.mna && !st.errs.length ? lalert({ title: 'Menor no acompañado', msg: 'Servicio con costo adicional para niños de 5 a 13 años que viajan solos.', link: '<button type="button" class="link text-Body600" data-cond="mna">Ver condiciones</button>' }) : '')
         + st.errs.map(([t, m]) => lalert({ type: 'error', title: t, msg: m, role: 'alert' })).join('')
         + (full
-          ? lalert({ cls: 'groups-limit', title: `¿Viajan más de ${MAX_PAX}? Viajen juntos como grupo`, msg: `Las reservas llegan hasta ${MAX_PAX} pasajeros. Cotiza como grupo y te enviamos una tarifa para todos.`, link: '<button type="button" class="link text-Body600" data-act="groups">Cotizar para grupos</button>' })
+          ? lalert({ cls: 'groups-limit', title: `¿Viajas con más de ${MAX_PAX} personas?`, msg: `Puedes reservar hasta ${MAX_PAX} pasajeros en línea. Cotiza como grupo y te enviamos una tarifa para todos.`, link: '<button type="button" class="link text-Body600" data-act="groups">Cotizar para grupos</button>' })
           : ''); // grupos solo al llegar al máximo (reunión 2026-12-11): sin aviso fijo antes
       const ok = sh.foot.querySelector('.btn'); if (ok) ok.disabled = !st.ok;
     };
@@ -1347,7 +1362,7 @@ function buildPax(p, sh, done, { back = null } = {}) { // back: volver al paso a
       }, 0);
     }));
     sh.foot.innerHTML = pend
-      ? `<button type="button" class="btn text-Subtitle700" data-ok>Acepto las condiciones</button><button type="button" class="btn secondary text-Subtitle700" data-no>Volver</button>`
+      ? `<button type="button" class="btn text-Subtitle700" data-ok>Acepto las condiciones</button><button type="button" class="btn secondary text-Subtitle700" data-no>No agregar</button>`
       : `<button type="button" class="btn secondary text-Subtitle700" data-no>Volver a pasajeros</button>`;
     const ok = sh.foot.querySelector('[data-ok]');
     if (ok) ok.onclick = () => { s[kind + 'Ok'] = true; P[pending.k] += pending.d; if (P.i > P.a) P.i = P.a; paxView(); };
@@ -1363,7 +1378,7 @@ function buildPkPax(p, sh, done) {
   sh.reset(); sh.setTitle('Pasajeros');
   sh.body.innerHTML = `<div class="fld-input pk-pax" aria-readonly="true"><span class="fld-l text-Caption500">Pasajeros</span>
     <span class="row">${I.user}<span class="text-Subtitle500">${paxTotal(p.s.pax)} pasajeros</span></span></div>
-    ${lalert({ msg: 'Podrás cambiar estos datos en el siguiente paso.' })}`;
+    ${lalert({ msg: 'Podrás cambiar la cantidad de pasajeros en Despegar, antes de pagar.' })}`;
   sh.foot.innerHTML = '<button type="button" class="btn text-Subtitle700">Entendido</button>';
   sh.foot.querySelector('.btn').onclick = done;
 }
@@ -1379,7 +1394,7 @@ function buildPromo(p, sh, done) {
   sh.foot.querySelector('.btn').onclick = () => {
     const v = inp.value.trim().toUpperCase();
     if (!v) { box.classList.add('err'); inp.setAttribute('aria-invalid', 'true'); help.textContent = 'Escribe el código antes de aplicarlo.'; help.style.color = 'var(--color-feedback-error)'; return; }
-    p.s.promo = v; done(); p.toast(`Código ${v} agregado`);
+    p.s.promo = v; done(); p.toast(`Guardamos tu código ${v}. Lo verás aplicado en los precios.`); // se valida después: no prometer que funciona
   };
   const rm = sh.foot.querySelector('[data-rm]');
   if (rm) rm.onclick = () => { p.s.promo = ''; done(); p.toast('Código quitado'); };
@@ -1405,7 +1420,7 @@ function buildCalApp(p, sh, done, { keepHeader = false, rtOnly = false } = {}) {
     let cells = '<span></span>'.repeat(lead);
     for (let d = 1; d <= n; d++) {
       const k = iso(new Date(y, mo, d));
-      cells += `<button type="button" class="day${isBest(k) ? ' best' : ''}${k === TODAY_ISO ? ' today' : ''}" data-d="${k}" ${k < TODAY_ISO ? 'disabled' : ''} aria-label="${d} de ${MESL[mo]}${isBest(k) ? ', precio destacado' : ''}">${d}</button>`;
+      cells += `<button type="button" class="day${isBest(k) ? ' best' : ''}${k === TODAY_ISO ? ' today' : ''}" data-d="${k}" ${k < TODAY_ISO ? 'disabled' : ''} data-l="${fmtA(k)}${isBest(k) ? ', precio destacado' : ''}" aria-label="${fmtA(k)}${isBest(k) ? ', precio destacado' : ''}">${d}</button>`;
     }
     return `<div class="month"><div class="month-h"><span class="text-Title500">${MESL[mo]}</span><span class="text-Caption700">${y}</span></div>
       <div class="wk full text-Caption500" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
@@ -1418,13 +1433,14 @@ function buildCalApp(p, sh, done, { keepHeader = false, rtOnly = false } = {}) {
   // Bloque del pie: rótulo con día de la semana + fecha. Tocarlo elige qué fecha cambiar (reemplaza el selector Ida / Vuelta de arriba)
   const dow = d => DOW[parse(d).getDay()];
   // Los bloques son resumen: se elige tocando días (2026-12-11). El resaltado marca la fecha que toca elegir; la X quita la vuelta
-  const cfb = (which, lbl, v, on, x = '') => `<span class="cf-b${on ? ' on' : ''}"><span class="cf-s"><span class="lbl text-Caption700">${lbl}</span>
-      <span class="text-Body500${v ? '' : ' muted'}">${v ? `${dow(v)} ${fmtS(v)}` : which === 'ret' && !rtOnly ? 'Opcional' : 'Por elegir'}</span></span>${x}</span>`;
+  const cfb = (which, lbl, v, on, x = '') => `<span class="cf-b${on ? ' on' : ''}"><span class="cf-s" aria-hidden="true"><span class="lbl text-Caption700">${lbl}</span>
+      <span class="text-Body500${v ? '' : ' muted'}">${v ? `${dow(v)} ${fmtS(v)}` : which === 'ret' && !rtOnly ? 'Opcional' : 'Por elegir'}</span></span><span class="vh">${lbl}: ${v ? fmtA(v) : which === 'ret' && !rtOnly ? 'opcional' : 'por elegir'}.</span>${x}</span>`; // el lector oye «Ida: lunes 14 de diciembre», no «lun punto»
   sh.foot.addEventListener('click', e => {
     if (e.target.closest('[data-clear]')) { s.ret = null; seg = 'ret'; paint(); }
   });
   // 22 · Mantener presionado un día o el pie borra las dos fechas (prueba de gesto nativo, 2026-12-11)
-  const clearDates = () => { s.dep = null; s.ret = null; seg = 'dep'; paint(); p.toast('Fechas borradas'); };
+  const clearDates = () => { const was = [s.dep, s.ret]; s.dep = null; s.ret = null; seg = 'dep'; paint();
+    p.toast('Fechas borradas', () => { [s.dep, s.ret] = was; seg = s.dep ? 'ret' : 'dep'; if (sh.el.isConnected) paint(); p.render(); }); }; // si la hoja sigue abierta se repinta el calendario; la caja siempre
   onHold(sh.body, '.day:not(:disabled)', clearDates);
   onHold(sh.foot, '.cf-d', clearDates);
 
@@ -1437,7 +1453,7 @@ function buildCalApp(p, sh, done, { keepHeader = false, rtOnly = false } = {}) {
   };
   const paint = () => {
     const rt = s.trip === 'rt', both = rt && s.dep && s.ret;
-    sh.setTitle(!rt || !s.dep ? '¿Cuándo quieres partir?' : (s.ret ? 'Continúa tu ida y vuelta' : '¿Cuándo quieres volver?'));
+    sh.setTitle(!rt || !s.dep ? '¿Cuándo quieres partir?' : (s.ret ? 'Revisa tus fechas' : '¿Cuándo quieres volver?'));
     const from = s.from ? AP[s.from] : null, to = s.to ? AP[s.to] : null;
     const segs = ''; // el selector Ida / Vuelta pasó al pie (fechas junto a Seleccionar)
     const folded = sh.el.classList.contains('folded');
@@ -1453,12 +1469,13 @@ function buildCalApp(p, sh, done, { keepHeader = false, rtOnly = false } = {}) {
       b.classList.toggle('same', !!(both && s.dep === s.ret && k === s.dep));
       b.classList.toggle('range', !!(both && k > s.dep && k < s.ret));
       b.setAttribute('aria-pressed', sel);
+      b.setAttribute('aria-label', b.dataset.l + (k === s.dep ? (rt && s.ret ? ', ida' : ', ida elegida') : '') + (rt && k === s.ret ? ', vuelta' : '') + (b.classList.contains('range') ? ', dentro de tu viaje' : ''));
     });
     // Pie: fechas repetidas junto a Seleccionar. La vuelta se quita con la X (como en la app, sin vuelta Seleccionar confirma solo ida)
     // Sin fechas: los mismos bloques (Ida «Por elegir» activa, Vuelta «Opcional») para que el pie no cambie de forma
     if (!rt) cfd.innerHTML = cfb('ow', 'Solo ida', s.dep, false);
     else cfd.innerHTML = cfb('dep', 'Ida', s.dep, seg === 'dep') + cfb('ret', 'Vuelta', s.ret, seg === 'ret',
-      s.ret ? `<button type="button" class="cf-x" data-clear aria-label="Quitar vuelta del ${fmtL(s.ret)}">${I.close}</button>` : '');
+      s.ret ? `<button type="button" class="cf-x" data-clear aria-label="Quitar vuelta del ${fmtA(s.ret)}">${I.close}</button>` : '');
     ok.disabled = !s.dep || (rtOnly && !s.ret);
   };
   topEl.onclick = e => {
@@ -1508,8 +1525,12 @@ class ProtoD {
       if (e.target.matches('[data-points]')) { this.s.points = e.target.checked; }
     });
     // 22 · Mantener presionado el campo de fechas de la caja las borra (prueba de gesto nativo)
-    onHold(this.screen, '.fld[data-act="dates"]', () => { this.s.dep = null; this.s.ret = null; this.render(); this.toast('Fechas borradas'); });
+    onHold(this.screen, '.fld[data-act="dates"]', () => this.clearDates());
     this.render();
+  }
+  clearDates() { // mantener presionado el campo de fechas: borra, con «Deshacer»
+    const s = this.s, was = [s.dep, s.ret]; s.dep = null; s.ret = null; this.render();
+    this.toast('Fechas borradas', () => { [s.dep, s.ret] = was; this.render(); });
   }
   setUser(u) {
     this.user = u;
@@ -1517,14 +1538,20 @@ class ProtoD {
     document.querySelectorAll('[data-viewas]').forEach(b => b.classList.toggle('on', b.dataset.viewas === u));
     this.render();
   }
-  toast(msg) {
+  toast(msg, undo = null) { // undo: acción para deshacer (botón «Deshacer», más tiempo en pantalla)
     let t = this.phone.querySelector('.toast');
     if (!t) { t = document.createElement('div'); t.className = 'toast text-Body500'; t.setAttribute('role', 'status'); this.phone.append(t); }
-    t.textContent = msg; t.classList.add('in');
-    clearTimeout(this._t); this._t = setTimeout(() => t.classList.remove('in'), 2400);
+    t.textContent = msg; t.classList.toggle('act', !!undo);
+    if (undo) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-a text-Body700'; b.textContent = 'Deshacer';
+      b.onclick = () => { undo(); t.classList.remove('in'); };
+      t.append(' ', b);
+    }
+    t.classList.add('in');
+    clearTimeout(this._t); this._t = setTimeout(() => t.classList.remove('in'), undo ? 5000 : 2400);
   }
   open(kind, opts = {}) {
-    const full = kind === 'from' || kind === 'to' || kind === 'dates';
+    const full = kind === 'from' || kind === 'to' || kind === 'dates' || kind === 'pax'; // pasajeros también a pantalla completa (2026-12-11); Código sigue como hoja
     const sh = makeSheet(this, { full });
     const close = () => sh.close();
     if (kind === 'from' || kind === 'to') {
@@ -1541,13 +1568,37 @@ class ProtoD {
   // Calendario → pasajeros en la misma hoja, sin cerrar el drawer (feedback 2026-12-09). La flecha vuelve al calendario.
   calThenPax(sh, opts = {}) {
     opts = { ...opts, rtOnly: this.isPk };
-    const toCal = () => { sh.el.classList.add('full'); sh.backBtn.hidden = true; sh.onBack = null; buildCalApp(this, sh, this.isPk ? () => sh.close() : toPax, opts); }; // paquetes: pasajeros se cambian en Despegar
+    const toCal = () => { sh.el.classList.add('full'); sh.backBtn.hidden = true; sh.onBack = null; buildCalApp(this, sh, this.isPk ? () => this.toConfirm(sh) : toPax, opts); }; // paquetes: pasajeros se cambian en Despegar
     const toPax = () => {
-      sh.el.classList.remove('cal', 'full', 'folded'); sh.el.querySelector('.cal-top')?.remove();
-      buildPax(this, sh, () => sh.close(), { back: toCal });
+      sh.el.classList.remove('cal', 'folded'); sh.el.querySelector('.cal-top')?.remove(); // sigue a pantalla completa: controles arriba, Confirmar abajo
+      buildPax(this, sh, () => this.toConfirm(sh), { back: toCal });
       sh.el.querySelector('.sheet-t').focus?.();
     };
     toCal();
+  }
+  // Caja completa (2026-12-11, referencia Avianca): al terminar el flujo la caja pasa a una pantalla propia
+  // «Revisa tu búsqueda» y el resto del home deja de competir. La X (o atrás) vuelve al home con la caja llena.
+  toConfirm(sh) {
+    if (this.focus) { sh.close(); return; } // ya estaba en confirmación (se editó un campo): se vuelve a ella
+    this.focus = true;
+    nav.replace(() => { this.focus = false; this.render(); return false; });
+    sh.close(true);
+  }
+  exitConfirm() { this.focus = false; nav.done(); this.render(); this.screen.querySelector('[data-act="dates"]')?.focus({ preventScroll: true }); }
+  renderConfirm() {
+    let c = this.phone.querySelector('.confirm');
+    if (!this.focus) { c?.remove(); return; }
+    if (!c) {
+      c = document.createElement('section');
+      c.className = 'confirm'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true'); c.setAttribute('aria-labelledby', `${this.id}-cf-t`);
+      c.innerHTML = `<div class="sheet-h"><h3 class="text-Title700" id="${this.id}-cf-t" tabindex="-1">Revisa tu búsqueda</h3><button type="button" class="ib close" data-act="confirm-close" aria-label="Cerrar y volver al inicio">${I.close}</button></div><div class="confirm-b"></div><div class="confirm-f"><button type="button" class="btn text-Subtitle700" data-act="search"></button></div>`;
+      this.phone.append(c);
+      onHold(c, '.fld[data-act="dates"]', () => this.clearDates());
+      requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('in')));
+      setTimeout(() => c.querySelector('h3').focus({ preventScroll: true }), 300);
+    }
+    c.querySelector('.confirm-b').innerHTML = this.formHTML(this.id + '-cf', true);
+    c.querySelector('.confirm-f .btn').textContent = this.isPk ? 'Buscar vuelo' : 'Buscar vuelos'; // solo el CTA va abajo (zona del pulgar)
   }
   get isPk() { return this.tab === 'Paquetes de viaje'; }
   search() {
@@ -1555,7 +1606,7 @@ class ProtoD {
     if (!s.from) s.err.from = 'Elige desde dónde vuelas';
     if (!s.to) s.err.to = 'Elige tu destino';
     if (!s.dep) s.err.dates = 'Elige tus fechas';
-    else if (s.trip === 'rt' && !s.ret) s.err.dates = 'Falta la fecha de vuelta';
+    else if (s.trip === 'rt' && !s.ret) s.err.dates = this.isPk ? 'Elige la fecha de vuelta' : 'Elige la fecha de vuelta o cambia a Solo ida';
     if (Object.keys(s.err).length) { this.forceOpen = true; this.render(); return; }
     if (this.isPk) return this.toDespegar();
     const r = document.createElement('section');
@@ -1579,7 +1630,7 @@ class ProtoD {
   // Paquetes: el CTA es un enlace externo a Despegar (no hay búsqueda propia de SKY ni pantalla intermedia)
   toDespegar() { this.toast('Abre el enlace de Despegar con la búsqueda (fuera de este prototipo)'); }
   onClick(e) {
-    const b = e.target.closest('[data-act]'); if (!b || !this.screen.contains(b)) return;
+    const b = e.target.closest('[data-act]'); if (!b || !(this.screen.contains(b) || b.closest('.confirm'))) return;
     const s = this.s, act = b.dataset.act;
     switch (act) {
       case 'from': case 'to': case 'dates': case 'pax': case 'promo': this.open(act); break;
@@ -1588,6 +1639,7 @@ class ProtoD {
       case 'user': this.toast(this.user && this.user !== 'guest' ? 'Abre el menú de cuenta (Mi Sitio, puntos, cerrar sesión)' : 'Abre Iniciar sesión / Registrarme'); break;
       case 'user-retry': this.setUser('loading'); setTimeout(() => this.setUser('platino'), 1200); break;
       case 'search': this.search(); break;
+      case 'confirm-close': this.exitConfirm(); break;
       case 'ext': this.toast(`Abre el sitio del socio de ${this.tab} en otra pestaña (fuera de este prototipo)`); break;
       case 'groups': this.toast('Abre el formulario actual de cotización para grupos'); break;
       case 'tab': {
@@ -1610,6 +1662,7 @@ class ProtoD {
     const sc = this.screen, keep = sc.scrollTop;
     sc.innerHTML = this.renderD();
     sc.scrollTop = keep;
+    this.renderConfirm();
     const rv = sc.querySelector('.reveal');
     if (rv) {
       const open = rv.dataset.open === '1';
@@ -1628,27 +1681,32 @@ class ProtoD {
         <p class="ext-note text-Caption500">${I.info} Te llevaremos al sitio de nuestro socio, fuera de skyairline.com.</p>
         <button type="button" class="btn text-Subtitle700" data-act="ext" aria-label="${x.cta} (abre otro sitio)">${x.cta} ${I.ext}</button>
       </section>${HOME_MORE}`;
-    const s = this.s, e = s.err;
-    const open = !!s.to || !!this.forceOpen;
-    const cb = `<label class="cb text-Body500" for="${this.id}-pts"><input type="checkbox" id="${this.id}-pts" data-points ${s.points ? 'checked' : ''}> Cotizar con puntos ${BRAND_PLUS}</label>`;
     const pk = this.isPk;
     return `${top(this, pk ? 'Reserva tu vuelo + hotel' : '¿A dónde quieres volar?')}
-      <form class="card" aria-label="${pk ? 'Buscar paquetes de vuelo + hotel' : 'Buscar vuelos'}" onsubmit="return false">
+      ${this.formHTML(this.id, false)}${SHOW_RECENT ? recentHTML(this) : HOME_MORE}`;
+  }
+  formHTML(pid, inConfirm) {
+    const s = this.s, e = inConfirm ? s.err : (this.focus ? {} : s.err), q = { id: pid }; // errores solo en la capa visible
+    const open = inConfirm || !!s.to || !!this.forceOpen;
+    const cb = `<label class="cb text-Body500" for="${pid}-pts"><input type="checkbox" id="${pid}-pts" data-points ${s.points ? 'checked' : ''}> Cotizar con puntos ${BRAND_PLUS}</label>`;
+    const pk = this.isPk;
+    return `<form class="card" aria-label="${pk ? 'Buscar paquetes de vuelo + hotel' : 'Buscar vuelos'}" onsubmit="return false">
         ${pk ? '<p class="pk-by text-Caption500">powered by <b class="text-Caption700">Despegar</b></p>' : ''}
-        <div class="route">${field(this, 'from', I.dep, 'Desde', apLabel(s.from), e.from)}${field(this, 'to', I.arr, 'Hacia', apLabel(s.to), e.to)}
+        <div class="route">${field(q, 'from', I.dep, 'Desde', apLabel(s.from), e.from)}${field(q, 'to', I.arr, 'Hacia', apLabel(s.to), e.to)}
           <button type="button" class="swap" data-act="swap" aria-label="Intercambiar origen y destino">${I.swap}</button></div>
-        <div class="reveal${open && this.wasOpen ? ' open' : ''}" data-open="${open ? 1 : 0}"><div class="reveal-in">
-          ${field(this, 'dates', I.cal, s.trip === 'rt' ? 'Fechas de ida y vuelta' : 'Fecha de ida', datesText(s), e.dates)}
+        <div class="reveal${open && (inConfirm || this.wasOpen) ? ' open' : ''}"${inConfirm ? '' : ` data-open="${open ? 1 : 0}"`}><div class="reveal-in">
+          ${field(q, 'dates', I.cal, s.trip === 'rt' ? 'Fechas de ida y vuelta' : 'Fecha de ida', datesText(s, pk), e.dates)}
           <div class="chips">
             ${pk ? '' : `<button type="button" class="chip text-Body600" data-act="trip" aria-label="Tipo de viaje: ${s.trip === 'rt' ? 'Ida y vuelta' : 'Solo ida'}. Cambiar">${s.trip === 'rt' ? 'Ida y vuelta' : 'Solo ida'} <span class="chev">${I.chev}</span></button>`}
             <button type="button" class="chip text-Body600" data-act="pax">${I.user} ${pk ? `${paxTotal(s.pax)} pasajeros` : paxText(s.pax)} <span class="chev">${I.chev}</span></button>
             ${pk ? '' : `<button type="button" class="chip text-Body600${s.promo ? ' on' : ''}" data-act="promo"${s.promo ? ` aria-label="Código ${esc(s.promo)}. Cambiar"` : ''}>${I.tag} <span class="chip-t">${s.promo ? esc(s.promo) : 'Código'}</span></button>`}
           </div>
           ${SHOW_POINTS && !pk ? cb : ''}
-          <button type="button" class="btn text-Subtitle700" data-act="search">${pk ? 'Buscar vuelo' : 'Buscar vuelos'}</button>
+          ${pk ? `<p class="ext-note text-Caption500">${I.info} Te llevaremos a Despegar para completar tu reserva.</p>` : ''}
+          ${inConfirm ? '' : `<button type="button" class="btn text-Subtitle700" data-act="search">${pk ? 'Buscar vuelo' : 'Buscar vuelos'}</button>`}
         </div></div>
         ${open ? '' : `<p class="hint text-Caption500 muted">${I.info} Elige tu destino para ver fechas y pasajeros.</p>`}
-      </form>${SHOW_RECENT ? recentHTML(this) : HOME_MORE}`;
+      </form>`;
   }
 }
 
