@@ -1142,7 +1142,7 @@ const AP = Object.fromEntries(AIRPORTS.map(a => [a[0], { code: a[0], city: a[1],
 const POPULAR = ['SCL', 'LIM', 'EZE', 'PMC', 'PUQ', 'ANF', 'FLN']; // más buscados (datos de ejemplo)
 // Alcance del demo: se ocultan, no se borran, para poder volver a activarlos
 const SHOW_RECENT = false;   // Búsquedas recientes: fuera del demo para no distraer
-const SHOW_POINTS = true;    // Cotizar con puntos: reactivado 2026-12-28. Invitado lo ve; al marcarlo se pide iniciar sesión (oculto 2026-12-09 a 2026-12-28)
+const SHOW_POINTS = true;    // Cotizar con puntos: reactivado 2026-12-28. El invitado también lo marca; al Buscar se le pide iniciar sesión (oculto 2026-12-09 a 2026-12-28)
 const SHOW_CAL_ROUTE = false; // Ruta origen › destino en el calendario: fuera (ya está en la caja)
 const HOME_MARKET = 'Chile';
 // Pestañas que salen del sitio (2026-12-11): en vez de sacar sin aviso, la caja muestra una card que dice a dónde lleva.
@@ -1704,13 +1704,7 @@ class ProtoD {
     this.wasOpen = false;
     this.phone.addEventListener('click', e => this.onClick(e));
     this.phone.addEventListener('change', e => {
-      if (e.target.matches('[data-points]')) {
-        if (e.target.checked && (!this.user || this.user === 'guest')) { // sin tier = invitado: no tiene puntos, se pide login
-          e.target.checked = false; this.s.points = false;
-          this.toast('Inicia sesión para cotizar con puntos. Abre Iniciar sesión / Registrarme'); return;
-        }
-        this.s.points = e.target.checked;
-      }
+      if (e.target.matches('[data-points]')) { this.s.points = e.target.checked; } // también el invitado: el login se pide al buscar
     });
     // Accesibilidad (2026-12-21): región de anuncios y toast creados desde el inicio (una región que nace con el
     // mensaje adentro no siempre se lee). say() anuncia cambios que no se ven al moverse: pasajeros, fechas, resultados.
@@ -1732,7 +1726,6 @@ class ProtoD {
   }
   setUser(u) {
     this.user = u;
-    if (u === 'guest') Object.values(this.st).forEach(x => { x.points = false; }); // el invitado no cotiza con puntos
     document.querySelectorAll('[data-viewas]').forEach(b => b.setAttribute('aria-checked', b.dataset.viewas === u ? 'true' : 'false'));
     document.querySelectorAll('[data-viewas]').forEach(b => b.classList.toggle('on', b.dataset.viewas === u));
     this.render();
@@ -1853,6 +1846,9 @@ class ProtoD {
       return;
     }
     if (this.isPk) return this.toDespegar();
+    if (s.points && (!this.user || this.user === 'guest')) { // invitado con puntos: Buscar levanta el modal de inicio de sesión (fuera de este prototipo)
+      this.toast('Abre el modal Iniciar sesión / Registrarme. Al entrar, sigue la búsqueda con puntos'); return;
+    }
     const r = document.createElement('section');
     r.className = 'results'; r.setAttribute('role', 'dialog'); r.setAttribute('aria-modal', 'true'); r.setAttribute('aria-label', 'Buscando vuelos');
     r.innerHTML = `<div class="loader" aria-hidden="true"><i></i></div><h2 class="text-Title700">Buscando vuelos</h2>
