@@ -608,7 +608,7 @@ button, input { font-family: inherit; }
   border: 1px solid var(--color-border-default); /* stroke/regular width: solo en Figma */
   border-radius: var(--radius-XS); /* aprox: confirmar en Figma */
 }
-.fld:hover { border-color: var(--color-primary-500); }
+.fld:hover { border-color: var(--color-gray-700); } /* como producción: hover gris oscuro, activo primary-700 */
 .fld.err { border-color: var(--color-feedback-error); }
 .fld .ic { color: var(--color-gray-600); display: flex; flex: none; }
 .fld.filled .ic { color: var(--color-primary-700); }
@@ -761,7 +761,7 @@ button, input { font-family: inherit; }
 .wk, .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
 .wk { color: var(--color-gray-500); } /* a11y 2026-12-21: 2.6:1, no cumple AA. Es del calendar de Lyra: propuesta gray-600 (4.7:1), pendiente del Lead del DS */
 .day { position: relative; aspect-ratio: 1; max-width: 100%; border: 1px solid transparent; border-radius: var(--radius-XS); background: var(--color-gray-100); color: var(--color-text-primary); cursor: pointer; font-size: 14px; font-variant-numeric: tabular-nums; display: grid; place-items: center; padding: 0; text-align: center; } /* sin padding del navegador: número centrado en la celda */
-.day:hover:not(:disabled) { border-color: var(--color-primary-700); }
+.day:hover:not(:disabled):not(.sel) { background: var(--color-primary-300); color: var(--color-base-white); } /* hover = átomo calendar-day type=hover-day: Primary300 + text/inverse (decisión 2026-12-29) */
 .day.best { background: var(--color-secondary-50); color: var(--color-secondary-700); }
 .day.today { border-color: var(--color-primary-700); }
 .day.range { background: var(--color-primary-50); color: var(--color-primary-800); }
@@ -907,9 +907,9 @@ tr:last-child td, tr:last-child th { border-bottom: 0; }
 .seg:not(.on) .seg-ic { display: none; }
 .segs .mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 52px; height: 52px; border-radius: var(--radius-full); background: var(--color-primary-50); display: grid; place-items: center; pointer-events: none; }
 .seg-x { position: absolute; right: var(--spacing-XS); top: 50%; transform: translateY(-50%); color: var(--color-primary-700); }
-.cal-legend { margin: 0; display: flex; align-items: center; gap: var(--spacing-S); color: var(--color-gray-600); padding-top: var(--spacing-S); }
-.cal-legend i { width: 14px; height: 14px; border-radius: var(--radius-XXS); background: var(--color-secondary-50); position: relative; }
-.cal-legend i::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 3px; height: 3px; margin-left: -1.5px; border-radius: var(--radius-full); background: var(--color-secondary-700); }
+.cal-legend { /* leyenda-calendar-compacta (nuevo, 2026-12-29) */ margin: 0; display: flex; align-items: center; gap: var(--spacing-S); color: var(--color-gray-600); padding-top: var(--spacing-S); }
+.cal-legend i { width: 16px; height: 16px; border-radius: var(--radius-XS); background: var(--color-secondary-50); position: relative; }
+.cal-legend i::after { content: ""; position: absolute; bottom: 3px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: var(--radius-full); background: var(--color-secondary-700); }
 .wk.full span:last-child { color: var(--color-primary-700); }
 .day, .cf-d, .fld[data-act="dates"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .day.holding, .cf-d.holding, .fld.holding { transform: scale(.94); transition: transform .5s ease; }
@@ -1015,7 +1015,16 @@ tr:last-child td, tr:last-child th { border-bottom: 0; }
 /* Buscar (T3): action/primary, radius-S, con ícono */
 .btn svg { width: 20px; height: 20px; flex: none; }
 /* Lista de destinos: código en etiqueta gris y coincidencia en negrita, como desktop */
-.ap .code { padding: 0 var(--spacing-S); border-radius: var(--radius-XS); background: var(--color-gray-200); color: var(--color-text-primary); }
+/* Lista de orígenes y destinos = átomos Lyra: list-item (fila 50, divisor border/divider, hover bg/surface-secondary)
+   + list-component-base type=2 lines item, sin ícono (icon=false) («Ciudad, País» Field text/primary · «Aeropuerto» Label text/body · IATA Field text/secondary) */
+.ap { min-height: 50px; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-L); padding: var(--spacing-S) var(--spacing-L); border: 0; border-bottom: 1px solid var(--color-gray-200); background: var(--color-bg-surface); color: var(--color-text-primary); }
+.ap:hover, .ap.act { background: var(--color-bg-surface-secondary); }
+.ap > span.ap-m:first-child { display: flex; align-items: center; gap: var(--spacing-S); min-width: 0; }
+.ap .ap-ic { flex: none; color: var(--color-text-primary); }
+.ap .ap-t { display: grid; gap: var(--spacing-XS); min-width: 0; }
+.ap .ap-c { line-height: 1; color: var(--color-text-primary); }
+.ap .ap-n { line-height: 1; color: var(--color-gray-600); }
+.ap .code { flex: none; padding: 0; border-radius: 0; background: none; color: var(--color-text-secondary); font-weight: 400; line-height: 1; }
 .ap mark { background: none; color: inherit; font-weight: var(--font-weight-bold); }
 /* Pasajeros: contadores de desktop (36, borde action/tertiary, sin sombra) */
 .sbtn { width: 36px; height: 36px; border: 1px solid var(--color-action-tertiary-border); box-shadow: none; }
@@ -1037,6 +1046,31 @@ tr:last-child td, tr:last-child th { border-bottom: 0; }
 .xi .xl { fill: var(--color-primary-700); fill-rule: evenodd; }
 .xi .xf { fill: var(--color-primary-100); }
 .xi .xs { stroke: var(--color-primary-700); stroke-linecap: round; stroke-linejoin: round; }
+
+/* Pasajeros: contador = átomo select-number tal cual (decisión 2026-12-29): botones 26 con bg/surface y shadow-02, icono primary-700,
+   gap Spacing/S. Valor en Title700 (el átomo usa el estilo «H4 bold» 21 px, fuera de la escala Lyra: reportado).
+   Área táctil 44 sin cambiar el aspecto: ::after de 9 px por lado. El límite por botón (− o + deshabilitado) no existe en el átomo
+   (decisión 8: no se pide): se mantiene el gris del icono como comportamiento. */
+.stepper { gap: var(--spacing-S); }
+.stepper output { min-width: 24px; }
+.sbtn { position: relative; width: 26px; height: 26px; padding: 0; border: 0; border-radius: var(--radius-full); background: var(--color-bg-surface); color: var(--color-primary-700); box-shadow: var(--shadow-02); }
+.sbtn svg { width: 18px; height: 18px; }
+.sbtn:hover:not([aria-disabled="true"]):not(:disabled) { background: var(--color-bg-surface); box-shadow: var(--shadow-02); color: var(--color-primary-800); }
+.sbtn:disabled, .sbtn[aria-disabled="true"] { background: var(--color-bg-surface); color: var(--color-gray-400); box-shadow: var(--shadow-02); border: 0; }
+.sbtn::after { content: ""; position: absolute; inset: -9px; }
+
+/* Avisos de pasajeros (tabla de casos 2026-12-29): una frase por línea; advertencia = alert state=alert de Lyra */
+:root { /* 🔜 solo Figma: bg/warning-subtle → COLOR/Yellow/Yellow400, en espera de desarrollo (ver rules/tokens-system.md) */ --color-bg-warning-subtle: #fae6bf; }
+.lalert.warn { background: var(--color-bg-warning-subtle); color: var(--color-text-primary); }
+.lalert.warn .la-ic { color: var(--color-feedback-warning); }
+.la-l { display: block; }
+.la-l + .la-l { margin-top: var(--spacing-XS); }
+
+/* Código de descuento · revisión 2026-12-29: disparador = átomo link (small bold + ícono), Primary500 y subrayado al pasar el cursor (decisión 1 · A, pendiente) */
+.promo-b { color: var(--color-primary-500); }
+.promo-b:hover { background: transparent; }
+.promo-b:hover .chip-t { text-decoration: underline; }
+.promo-b:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: 0; }
 
 /* ── Sitio demo (build_demo_site.js) ── */
 .viewas-fab, .viewas-close { display: none; }
@@ -1363,7 +1397,7 @@ function buildAirport(p, sh, which, done) {
     // Accesibilidad: cada grupo es una lista con su encabezado (el lector navega por encabezados y oye «lista, 5 elementos»)
     const qq = norm(inp.value.trim());
     const hl = t => { if (!qq) return esc(t); const i = norm(t).indexOf(qq); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + qq.length)) + '</mark>' + esc(t.slice(i + qq.length)); }; // v2: coincidencia en negrita, como desktop
-    const btn = a => `<li><button type="button" class="ap" data-code="${a.code}"><span><span class="text-Subtitle700">${hl(a.city)}<span class="vh">,</span></span><span class="text-Caption500 muted"><span class="vh">aeropuerto </span>${hl(a.name)}, ${esc(a.country)}<span class="vh">, código</span></span></span><span class="code text-Body700">${hl(a.code)}</span></button></li>`;
+    const btn = a => `<li><button type="button" class="ap" data-code="${a.code}"><span class="ap-m"><span class="ap-t"><span class="ap-c text-Body500">${hl(a.city)}, ${esc(a.country)}<span class="vh">,</span></span><span class="ap-n text-Caption500"><span class="vh">aeropuerto </span>${hl(a.name)}<span class="vh">, código</span></span></span></span><span class="code text-Body500">${hl(a.code)}</span></button></li>`;
     const groups = []; let cur = null;
     list.forEach(a => { if (a.g) { cur = { g: a.g, items: [] }; groups.push(cur); } else { if (!cur) { cur = { g: '', items: [] }; groups.push(cur); } cur.items.push(a); } });
     ul.innerHTML = list.length
@@ -1409,19 +1443,39 @@ const CONDS = {
 const MAX_MNA = 2;
 // alert de Lyra: type help | error; title opcional; link opcional (prop link del componente)
 const lalert = ({ type = 'help', title = '', msg, link = '', role = 'status', cls = '' }) =>
-  `<div class="lalert ${type}${cls ? ' ' + cls : ''}" role="${role}"><span class="la-ic">${type === 'error' ? I.alertc : I.info}</span><div class="la-b">${title ? `<p class="text-Body700">${title}</p>` : ''}<p class="text-Body500">${msg}</p>${link}</div></div>`;
+  `<div class="lalert ${type}${cls ? ' ' + cls : ''}" role="${role}"><span class="la-ic">${type === 'help' ? I.info : I.alertc}</span><div class="la-b">${title ? `<p class="text-Body700">${title}</p>` : ''}<p class="text-Body500">${msg}</p>${link}</div></div>`;
 const isDomestic = s => !s.from || !s.to || AP[s.from].country === AP[s.to].country;
+/* Avisos de pasajeros según la tabla de casos de Comercial (2026-12-29). Un aviso por tipo, bajo los contadores, con una frase por línea:
+   primero lo que cambia la decisión (costo, documentos), al final lo opcional. Ruta: dentro de Chile | dentro de Perú | internacional. */
+const routeKind = s => { if (!s.from || !s.to) return null; const a = AP[s.from].country, b = AP[s.to].country; return a !== b ? 'int' : a === 'Chile' ? 'cl' : a === 'Perú' ? 'pe' : 'int'; };
+const LIMIT_INF = 'Solo puedes llevar 1 infante en brazos por adulto. Para un segundo infante, compra su pasaje con asiento en nuestro Contact Center, por chat o teléfono.';
+const NO_ADULT = 'Los menores deben viajar con un adulto. Agrega al menos 1 adulto para continuar.'; // caso 12 (rutas internacionales: en nacionales se permite menor no acompañado)
+const laLines = a => a.filter(Boolean).map(x => `<span class="la-l">${x}</span>`).join('');
+function paxNotices(P, s, limit, st) {
+  const out = st.errs.map(([t, m]) => lalert({ type: 'error', title: t, msg: m, role: 'alert' })); // caso 12: solo rutas internacionales
+  if (limit && P.a > 0) out.push(lalert({ type: 'warn', msg: LIMIT_INF, role: 'alert' })); // casos 10 y 11
+  if (st.mna && !st.errs.length) out.push(lalert({ title: 'Menor no acompañado', msg: 'Servicio con costo adicional para niños de 5 a 13 años que viajan solos.', link: '<button type="button" class="link text-Body600" data-cond="mna">Ver condiciones</button>' })); // nacionales
+  if (P.a > 0 && P.n > 0) out.push(lalert({ title: 'Niño: de 2 a 13 años al inicio del viaje', msg: laLines(['Ocupa su propio asiento y no puede ir en salida de emergencia.', 'Debe viajar con un adulto responsable mayor de 18 años, o con su mamá o papá aunque sea menor de edad.']) })); // casos 2 y 9
+  if (P.i > 0) { const r = routeKind(s); out.push(lalert({ title: 'Infante: menor de 2 años', link: '<button type="button" class="link text-Body600" data-cond="inf">Ver condiciones</button>', msg: laLines([ // casos 3 a 8
+    'Va en tus brazos, sin asiento ni equipaje propio.',
+    r === 'cl' ? 'Tu infante viaja sin costo.' : r ? 'Por tu infante pagas solo impuestos.' : '',
+    r === 'int' ? 'Lleva su documento vigente. Si no viaja con sus padres, también permiso notarial de ambos y certificado de nacimiento.' : '',
+    'Si cumple 2 durante el viaje, compra su pasaje de vuelta. Si no cumple la edad, se cobra en el aeropuerto.',
+    'Puedes sumar una pañalera (25 × 35 × 45 cm) y coche más portabebé sin costo.',
+    P.a === 1 ? 'Con 1 solo adulto y un infante no puedes llevar mascota en cabina.' : ''
+  ]) })); }
+  return out.join('');
+}
 
 function buildPax(p, sh, done, { back = null } = {}) { // back: volver al paso anterior en la misma hoja (calendario)
   const s = p.s, P = s.pax;
   const rows = [['a', 'Adultos', 'Más de 14 años', 0], ['n', 'Niños', 'De 2 a 13 años', 0], ['i', 'Infantes', 'Menos de 2 años', 0]];
   const one = { a: 'adulto', n: 'niño', i: 'infante' };
-  let view = 'pax', pending = null;
+  let view = 'pax', pending = null, limit = false; // limit: aviso del caso 10 / 11 (se va con el siguiente cambio)
 
   const state = () => {
-    const mna = P.a === 0 && P.n > 0;
-    const errs = [];
-    if (mna && !isDomestic(s)) errs.push(['Solo vuelos nacionales', `Un menor no acompañado no puede viajar en la ruta ${AP[s.from].city} › ${AP[s.to].city} porque es internacional. Agrega un adulto o cambia el destino.`]);
+    const mna = P.a === 0 && P.n > 0, errs = [];
+    if (mna && !isDomestic(s)) errs.push(['Solo vuelos nacionales', NO_ADULT]); // caso 12: el menor no acompañado solo vuela en rutas nacionales
     if (mna && P.n > MAX_MNA) errs.push([`Máximo ${MAX_MNA} menores no acompañados`, 'Por vuelo pueden viajar hasta 2. Agrega un adulto o quita niños.']);
     return { mna, errs, ok: (P.a + P.n) > 0 && !errs.length };
   };
@@ -1437,12 +1491,10 @@ function buildPax(p, sh, done, { back = null } = {}) { // back: volver al paso a
         const gid = `${p.id}-px-${k}`;
         return `<div class="pax-row" role="group" aria-labelledby="${gid}" aria-describedby="${gid}-d"><span><span class="text-Subtitle500" id="${gid}">${t}</span><span class="text-Caption500 muted" id="${gid}-d">${sub}</span></span>
           <span class="stepper"><button type="button" class="sbtn" data-k="${k}" data-d="-1" aria-label="Quitar ${one[k]}"${P[k] <= min ? ' aria-disabled="true" data-lim="min"' : ''}>${I.minus}</button>
-          <output class="text-Subtitle700" aria-label="${t}: ${P[k]}">${P[k]}</output>
+          <output class="text-Title700" aria-label="${t}: ${P[k]}">${P[k]}</output>
           <button type="button" class="sbtn" data-k="${k}" data-d="1" aria-label="Agregar ${one[k]}"${P[k] >= max ? ` aria-disabled="true" data-lim="${k}"` : full ? ' aria-disabled="true"' : ''}>${I.plus}</button></span></div>`;
       }).join('')
-        + (P.a > 0 && P.i >= P.a ? lalert({ msg: 'Aceptamos un infante por adulto: viaja en sus brazos.', link: '<button type="button" class="link text-Body600" data-cond="inf">Ver condiciones</button>' }) : '')
-        + (st.mna && !st.errs.length ? lalert({ title: 'Menor no acompañado', msg: 'Servicio con costo adicional para niños de 5 a 13 años que viajan solos.', link: '<button type="button" class="link text-Body600" data-cond="mna">Ver condiciones</button>' }) : '')
-        + st.errs.map(([t, m]) => lalert({ type: 'error', title: t, msg: m, role: 'alert' })).join('')
+        + paxNotices(P, s, limit, st)
         + (full
           ? lalert({ cls: 'groups-limit', title: `¿Viajas con más de ${MAX_PAX} personas?`, msg: `Puedes reservar hasta ${MAX_PAX} pasajeros en línea. Cotiza como grupo y te enviamos una tarifa para todos.`, link: '<button type="button" class="link text-Body600" data-act="groups">Cotizar para grupos</button>' })
           : ''); // grupos solo al llegar al máximo (reunión 2026-12-11): sin aviso fijo antes
@@ -1456,26 +1508,31 @@ function buildPax(p, sh, done, { back = null } = {}) { // back: volver al paso a
       if (b.getAttribute('aria-disabled') === 'true') { // en un límite: se explica en vez de no hacer nada
         const lim = b.dataset.lim, k0 = b.dataset.k;
         if (lim === 'min') { p.say(`${rows.find(r => r[0] === k0)[1]}: ya está en ${P[k0]}.`); return; }
-        if (lim === 'i') { p.say('Aceptamos un infante por adulto. Agrega un adulto para sumar otro infante.'); return; }
         if (lim === 'n') { p.say(`Pueden viajar hasta ${MAX_MNA} menores no acompañados. Agrega un adulto para sumar más niños.`); return; }
+        if (lim === 'i') { limit = true; draw(); sh.body.querySelector('.sbtn[data-k="i"][data-d="1"]')?.focus(); p.say(LIMIT_INF); return; } // caso 10
         const gl = sh.body.querySelector('.groups-limit');
         if (gl) { gl.classList.remove('pulse'); void gl.offsetWidth; gl.classList.add('pulse'); gl.querySelector('.link').focus(); }
         return;
       }
       const k = b.dataset.k, d = Number(b.dataset.d);
-      // Antes de sumar el primer infante o de dejar a un niño sin adulto, mostrar las condiciones (como hoy en la web)
+      // Antes de sumar el primer infante o de dejar a un niño sin adulto (solo nacionales), aceptar las condiciones (como hoy en la web)
       if (k === 'i' && d > 0 && P.i === 0 && !s.infOk) { condView('inf', { k, d }); return; }
       const toMna = (k === 'n' && d > 0 && P.a === 0 && P.n === 0) || (k === 'a' && d < 0 && P.a === 1 && P.n > 0);
       if (toMna && !s.mnaOk && isDomestic(s)) { condView('mna', { k, d }); return; }
-      const wasFull = paxTotal(P) >= MAX_PAX;
-      P[k] += d; if (P.i > P.a) P.i = P.a;
+      const wasFull = paxTotal(P) >= MAX_PAX, hadN = P.n > 0, hadI = P.i > 0;
+      P[k] += d; limit = false;
+      if (P.i > P.a) { P.i = P.a; limit = true; } // caso 11: bajan los adultos y se ajustan los infantes
       const st = draw();
       sh.body.querySelector(`.sbtn[data-k="${k}"][data-d="${d}"]`)?.focus(); // el foco se queda en el mismo botón (con aria-disabled no se pierde)
-      // Anuncio: el valor nuevo, el total y, si aparece, el aviso de grupos o de menor no acompañado
+      // Anuncio: el valor nuevo, el total y los avisos que aparecen
       const name = rows.find(r => r[0] === k)[1];
       let msg = `${name}: ${P[k]}. Total: ${plural(paxTotal(P), 'pasajero', 'pasajeros')}.`;
       if (paxTotal(P) >= MAX_PAX && !wasFull) msg += ` Llegaste al máximo de ${MAX_PAX} en línea. Si viajan más personas, puedes cotizar como grupo.`;
+      if (limit && P.a > 0) msg += ` Infantes ajustados a ${P.i}. ${LIMIT_INF}`;
       if (st.mna && !st.errs.length) msg += ' Viaja como menor no acompañado: servicio con costo adicional.';
+      if (st.errs.length) msg += ' ' + st.errs.map(([t, m]) => `${t}. ${m}`).join(' ');
+      if (!hadN && P.n > 0 && P.a > 0) msg += ' Se muestra información para viajar con niños.';
+      if (!hadI && P.i > 0) msg += ' Se muestra información para viajar con un infante.';
       p.say(msg);
     };
     sh.foot.innerHTML = `<button type="button" class="btn text-Subtitle700">Confirmar pasajeros</button>`;
@@ -1533,7 +1590,7 @@ function buildPkPax(p, sh, done) {
 function buildPromo(p, sh, done) {
   sh.reset(); sh.setTitle('Código de descuento');
   const iid = `${p.id}-promo`;
-  sh.body.innerHTML = `<label class="fld-input" for="${iid}"><span class="vh">Código de descuento</span><!-- v2: sin etiqueta visible, el título de la hoja ya lo dice -->
+  sh.body.innerHTML = `<label class="fld-input" for="${iid}"><span class="fld-l text-Caption500">Código de descuento</span><!-- input del DS: la etiqueta viene incluida (no se puede ocultar sin romper el borde) -->
     <span class="row">${I.tag}<input id="${iid}" type="text" autocomplete="off" autocapitalize="characters" value="${esc(p.s.promo)}" placeholder="Ej. VERANO26" aria-describedby="${iid}-h"></span></label>
     <p class="text-Caption500 muted" id="${iid}-h" style="margin:0">Ingresa tu código. Se aplica al precio en el siguiente paso.</p>`;
   sh.foot.innerHTML = `<button type="button" class="btn text-Subtitle700">Aplicar código</button>${p.s.promo ? '<button type="button" class="btn secondary text-Subtitle700" data-rm>Quitar código</button>' : ''}`;
